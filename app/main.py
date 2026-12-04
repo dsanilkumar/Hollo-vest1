@@ -545,3 +545,41 @@ async def hosted_demo_gate(request: Request, call_next):
     response.headers["Cache-Control"] = "no-store"
 
     return response
+
+# Generate browser-facing URLs using the trusted public domain.
+
+@app.middleware("http")
+async def public_host_middleware(request: Request, call_next):
+
+    public_origin = os.getenv(
+        "HOLLO_PUBLIC_ORIGIN", ""
+    ).strip().rstrip("/")
+
+    forwarded_host = request.headers.get(
+        "x-forwarded-host", ""
+    ).strip().lower()
+
+    if public_origin:
+        from urllib.parse import urlsplit
+
+        public_url = urlsplit(public_origin)
+
+        if (
+            public_url.scheme == "https"
+            and forwarded_host == public_url.netloc.lower()
+        ):
+            request.scope["headers"] = [
+                (key, value)
+                for key, value in request.scope["headers"]
+                if key.lower() != b"host"
+            ] + [
+                (b"host", public_url.netloc.encode("ascii"))
+            ]
+
+            request.scope["scheme"] = "https"
+            request.scope["server"] = (
+                public_url.hostname,
+                443
+            )
+
+    return await call_next(request)
