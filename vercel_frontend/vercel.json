@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/:path*",
+      "destination": "https://hollovest.onrender.com/:path*"
+    }
+  ]
+}
