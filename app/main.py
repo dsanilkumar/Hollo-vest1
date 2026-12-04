@@ -452,11 +452,16 @@ async def hosted_demo_gate(request: Request, call_next):
             )
 
         expected_origin = (
-            os.getenv("RENDER_EXTERNAL_URL")
-            or str(request.base_url)
-        ).rstrip("/")
+              os.getenv("HOLLO_PUBLIC_ORIGIN")
+              or os.getenv("RENDER_EXTERNAL_URL")
+              or str(request.base_url)
+              ).strip().rstrip("/").lower()
 
-        if request.headers.get("origin") != expected_origin:
+        request_origin = (
+          request.headers.get("origin") or ""
+        ).strip().rstrip("/").lower()
+
+        if request_origin != expected_origin:
             return PlainTextResponse(
                 "Invalid request origin",
                 status_code=403

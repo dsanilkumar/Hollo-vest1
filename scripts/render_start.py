@@ -14,7 +14,11 @@ def main():
         raise SystemExit('Set RENDER_EXTERNAL_URL to the HTTPS demo origin.')
     env.update(APP_ENV='development', COOKIE_SECURE='true', WHATSAPP_PROVIDER='simulation',
                WHATSAPP_WEBHOOK_ENABLED='false', VOICE_PROVIDER='simulation',
-               IVORY_BROWSER_ORIGIN=env['RENDER_EXTERNAL_URL'].rstrip('/'), INTEGRATION_ENABLED='true')
+               IVORY_BROWSER_ORIGIN=env.get(
+                   'HOLLO_PUBLIC_ORIGIN',
+                   env['RENDER_EXTERNAL_URL']
+                ).rstrip('/'),
+                INTEGRATION_ENABLED='true')
     subprocess.run([sys.executable, '-m', 'scripts.setup_database', '--hosted-demo'], env=env, check=True)
     subprocess.run([sys.executable, '-m', 'scripts.bootstrap_demo_admin'], env=env, check=True)
     env.pop('DEMO_ADMIN_PASSWORD', None)
