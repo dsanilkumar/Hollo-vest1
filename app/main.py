@@ -41,6 +41,13 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 app = FastAPI(
+          telemetry={
+        "tracing": False,
+        "metrics": False,
+        "logs": False,
+        "operation_spans": False,
+        "auto_configure": False
+    },
 
     title=settings.app_name,
 

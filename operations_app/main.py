@@ -59,6 +59,14 @@ logger = logging.getLogger(__name__)
 
 
 app = FastAPI(
+               telemetry={
+    "tracing": False,
+    "metrics": False,
+    "logs": False,
+    "operation_spans": False,
+    "auto_configure": False
+},
+
     title=settings.app_name,
     description=(
         "AI Customer and Business Operations Platform"
