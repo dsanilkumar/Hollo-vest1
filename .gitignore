@@ -24,3 +24,5 @@ uploads/
 *.dump
 *.backup
 *.sql.gz
+
+README.md
