@@ -12,14 +12,14 @@
     <title>{{ page_title }} | Hollovest</title>
 
     <link rel="stylesheet"
-          href="{{ url_for('customer_static', path='css/style.css') }}">
+          href="/customer-static/css/style.css">
 
     <script defer
-            src="{{ url_for('customer_static', path='js/main.js') }}">
+            src="/customer-static/js/main.js">
     </script>
-    <script defer src="{{ url_for('customer_static', path='js/journey.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('customer_static', path='css/workspace.css') }}">
-    <script defer src="{{ url_for('customer_static', path='js/workspace.js') }}"></script>
+    <script defer src="/customer-static/js/journey.js"></script>
+    <link rel="stylesheet" href="/customer-static/css/workspace.css">
+    <script defer src="/customer-static/js/workspace.js"></script>
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
