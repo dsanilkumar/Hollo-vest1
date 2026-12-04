@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block body_class %}workspace-page{% endblock %}
+{% block content %}
+
+<section class="section dashboard-section">
+
+    <p id="dashboardStatus"
+       class="form-status"
+       role="status"
+       aria-live="polite">
+        Loading your workspace...
+    </p>
+
+    <div id="dashboardContent" hidden>
+
+        <aside class="customer-sidebar">
+            <a class="workspace-brand" href="/portal"><span class="workspace-mark">H</span><span>Hollovest<small>CLIENT WORKSPACE</small></span></a>
+            <p class="workspace-nav-label">WORKSPACE</p>
+            <button type="button" data-workspace-tab="enquiries" class="workspace-nav selected"> <span>◫</span> My enquiries</button>
+            <button type="button" data-workspace-tab="settings" class="workspace-nav"><span>⚙</span> Preferences & account</button>
+            <a class="workspace-nav" href="/website/#intelligence"><span>＋</span> New enquiry</a>
+            <a class="workspace-nav" href="/website/"><span>↗</span> Explore services</a>
+            <div class="workspace-side-bottom"><a class="workspace-nav" href="/portal">↔ Switch workspace</a><small>Powered by HolloConnect AI</small></div>
+        </aside>
+        <div class="workspace-main">
+        <header class="dashboard-header workspace-topbar">
+            <div><p class="eyebrow">CLIENT WORKSPACE / OVERVIEW</p><h1>My workspace</h1></div>
+            <button class="button button-outline" id="logoutButton" type="button">Sign out</button>
+        </header>
+        <div data-workspace-panel="enquiries">
+        <section class="workspace-hero"><div><p class="eyebrow">YOUR NEXT POSSIBILITY</p><h2>Welcome, <span id="customerName"></span>.</h2><p>Find the right property, connect with a specialist and track your progress in one place.</p></div><a href="/website/#intelligence" class="button">＋ New enquiry</a></section>
+        <div class="workspace-metrics"><div><small>YOUR ENQUIRIES</small><strong id="workspaceEnquiryCount">—</strong><span>Requirements submitted</span></div><div><small>YOUR JOURNEY</small><strong>Connected</strong><span>Live updates from your team</span></div><div><small>COMMUNICATION</small><strong>Simulation</strong><span>No real calls or messages</span></div></div>
+        <section class="enquiry-history-panel">
+
+    <div class="enquiry-history-header">
+
+        <div>
+
+            <p class="eyebrow">
+                YOUR PROPERTY JOURNEY
+            </p>
+
+            <h2>My enquiries.</h2>
+
+        </div>
+
+    </div>
+
+    <p
+        id="enquiryHistoryStatus"
+        class="form-status"
+        role="status"
+        aria-live="polite">
+
+        Loading your enquiries...
+
+    </p>
+
+    <div id="enquiryHistory"></div>
+
+    <div class="enquiry-pagination">
+
+        <button
+            id="previousEnquiries"
+            type="button"
+            class="button button-outline button-small"
+            disabled>
+
+            Previous
+
+        </button>
+
+        <span id="enquiryPageInfo"></span>
+
+        <button
+            id="nextEnquiries"
+            type="button"
+            class="button button-outline button-small"
+            disabled>
+
+            Next
+
+        </button>
+
+    </div>
+
+</section>
+        </div>
+        <div data-workspace-panel="settings" hidden>
+           <section class="communication-preferences-panel">
+
+    <p class="eyebrow">
+        STAY CONNECTED
+    </p>
+
+    <h2>Communication preferences.</h2>
+
+    <p class="communication-intro">
+        Choose how Ivory Construction may contact
+        you regarding your enquiries.
+        You can withdraw your permission at any time.
+    </p>
+
+    <div id="communicationPreferences">
+
+        <label class="communication-option">
+
+            <div>
+                <strong>WhatsApp</strong>
+
+                <p>
+                    Receive enquiry-related messages
+                    and follow-ups.
+                </p>
+            </div>
+
+            <input
+                type="checkbox"
+                id="preferenceWhatsapp"
+                disabled>
+
+        </label>
+
+        <label class="communication-option">
+
+            <div>
+                <strong>Telephone</strong>
+
+                <p>
+                    Receive telephone follow-ups,
+                    including AI-assisted calls.
+                </p>
+            </div>
+
+            <input
+                type="checkbox"
+                id="preferencePhone"
+                disabled>
+
+        </label>
+
+        <label class="communication-option">
+
+            <div>
+                <strong>Email</strong>
+
+                <p>
+                    Receive updates regarding
+                    your submitted enquiries.
+                </p>
+            </div>
+
+            <input
+                type="checkbox"
+                id="preferenceEmail"
+                disabled>
+
+        </label>
+
+    </div>
+
+    <p
+        id="communicationPreferenceStatus"
+        class="form-status"
+        role="status"
+        aria-live="polite">
+        Loading preferences...
+    </p>
+
+    <p class="small-note">
+
+        WhatsApp communication currently operates
+        in development simulation mode.
+        Telephone voice simulation is available below. Real calls, WhatsApp and email delivery are not enabled.
+
+    </p>
+
+</section>
+
+        <div class="profile-panel">
+
+            <p class="eyebrow">
+                YOUR ACCOUNT
+            </p>
+
+            <h2>Personal information.</h2>
+
+            <div class="profile-grid">
+
+                <div>
+                    <span>Full name</span>
+                    <strong id="profileName"></strong>
+                </div>
+
+                <div>
+                    <span>Email address</span>
+                    <strong id="profileEmail"></strong>
+                </div>
+
+                <div>
+                    <span>Phone number</span>
+                    <strong id="profilePhone"></strong>
+                </div>
+
+                <div>
+                    <span>Preferred language</span>
+                    <strong id="profileLanguage"></strong>
+                </div>
+
+                <div>
+                    <span>Account type</span>
+                    <strong id="profileRole"></strong>
+                </div>
+
+                <div>
+                    <span>Email verification</span>
+                    <strong id="profileVerification"></strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <section class="workspace-reset" id="customerResetPanel" hidden><h2>Reset workspace</h2><p>Development only. Permanently clears your enquiries and linked customer activity. Your account and communication preferences stay intact.</p><button type="button" class="button button-outline" id="customerResetButton">Reset my workspace</button><p id="customerResetStatus" role="status"></p></section>
+        </div>
+        <footer class="workspace-footer">Hollovest · Powered by HolloConnect AI</footer>
+        </div>
+    </div>
+</section>
+{% endblock %}

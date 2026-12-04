@@ -1,0 +1,68 @@
+<header class="topbar">
+
+    <div class="topbar-left">
+
+        <button id="menuButton"
+                type="button"
+                class="menu-button"
+                aria-label="Toggle navigation"
+                aria-controls="sidebar"
+                aria-expanded="false">
+
+            ☰
+
+        </button>
+
+        <div>
+
+            <p class="eyebrow">
+
+                {{ get_page_breadcrumb(
+                    request.url.path
+                ) }}
+
+            </p>
+
+            <h1>
+
+                {{ get_page_title(
+                    request.url.path
+                ) }}
+
+            </h1>
+
+        </div>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <div id="currentDate"
+             class="current-date">
+        </div>
+
+        <div class="account-avatar">
+
+            {{ user.full_name[0] | upper }}
+
+        </div>
+
+        <div class="account-summary">
+
+            <strong>{{ user.full_name }}</strong>
+
+            <small>{{ role_name }}</small>
+
+        </div>
+
+        <button id="logoutButton"
+                type="button"
+                class="outline-button">
+
+            Sign out
+
+        </button>
+
+    </div>
+
+</header>

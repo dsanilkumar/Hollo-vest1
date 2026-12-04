@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer requests | Hollovest</title>
+<link rel="stylesheet" href="/static/css/dashboard.css"><link rel="stylesheet" href="/static/css/company.css"><link rel="stylesheet" href="/static/css/business.css"><link rel="stylesheet" href="/static/css/integration.css">
+<script src="/static/js/auth.js" defer></script><script src="/static/js/dashboard.js" defer></script><script src="/static/js/integration.js" defer></script>
+</head><body>
+<div class="workspace"><div id="sidebarOverlay" class="sidebar-overlay" hidden></div>
+{% include 'components/sidebar.html' %}
+<main class="main-content">{% include 'components/topbar.html' %}<div class="content">
+<section class="hero business-hero"><div class="hero-content"><p class="eyebrow gold">HOLLOVEST / CONNECTED CUSTOMER JOURNEY</p><h2>Customer requests<span>.</span></h2><p>Confirm appointments against employee availability, or retrieve an existing customer's enquiry at reception.</p></div></section>
+{% if integration_enabled and organizations %}
+<div class="organization-selector business-selector"><label for="integratedOrg">Organization</label><select id="integratedOrg">{% for org in organizations %}<option value="{{ org.id }}">{{ org.name }}</option>{% endfor %}</select></div>
+<p id="integrationStatus" role="status" aria-live="polite"></p>
+<section class="panel section integration-panel"><div class="integration-header"><div><p class="eyebrow">01 / CUSTOMER PORTAL</p><h2>Appointment requests</h2><p>Confirm only after checking the requested time and staff skill. Declining does not create a booking.</p></div><button class="outline-button" id="refreshRequests">Refresh</button></div><div id="customerRequests"></div></section>
+<section class="panel section integration-panel"><p class="eyebrow">02 / RECEPTION</p><h2>Check in an existing customer</h2><p>Verify the customer's identity in person. Search their exact registered email, select an active enquiry and branch. Employee matching will use the recorded service.</p><form id="lookupCustomer" class="integration-form"><label for="customerEmail">Registered customer email</label><input id="customerEmail" type="email" required autocomplete="off"><button class="action-button" type="submit">Find customer</button></form><div id="customerLookup"></div></section>
+{% if user.role in ['super_admin', 'company_admin'] %}<section class="panel section integration-panel"><p class="eyebrow">03 / DEVELOPMENT SIMULATION</p><h2>Three-day follow-up preview</h2><p>For test enquiries only. Stop the normal worker for local testing. Each advance uses the saved simulation clock; no external communication is sent.</p><div class="integration-form"><button class="outline-button" id="loadPreview" type="button">Load active follow-ups</button><label for="previewPlan">Enquiry reference and next day</label><select id="previewPlan"></select><button class="action-button" id="advancePreview" type="button">Advance next day</button><p id="previewStatus" role="status"></p></div></section>{% endif %}
+{% else %}<section class="panel section integration-panel"><h2>Integration not configured</h2><p>Initialize the shared organization and run both database migrations. Live operations integration is disabled outside development/testing.</p></section>{% endif %}
+<footer class="footer"><span>Powered by HolloConnect AI</span><span>Integrated business operations</span><a href="/portal">Switch workspace</a></footer></div></main></div></body></html>

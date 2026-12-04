@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ status_code }} | Hollovest
+    </title>
+
+    <link rel="stylesheet"
+          href="/static/css/error.css">
+
+</head>
+
+<body>
+
+    <main class="error-layout">
+
+        <div class="error-art"
+             aria-hidden="true">
+
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+
+        </div>
+
+        <section class="error-content">
+
+            <div class="brand">
+
+                <span class="brand-mark">H</span>
+
+                <div>
+
+                    <strong>HOLLOVEST</strong>
+
+                    <small>
+                        INTELLIGENT OPERATIONS
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="error-information">
+
+                <span class="error-eyebrow">
+
+                    WORKSPACE / SYSTEM NOTICE
+
+                </span>
+
+                <div class="error-symbol">
+
+                    {{ symbol }}
+
+                </div>
+
+                <p class="error-code">
+
+                    {{ status_code }}
+
+                </p>
+
+                <h1>{{ title }}<span>.</span></h1>
+
+                <p class="description">
+
+                    {{ description }}
+
+                </p>
+
+                <div class="error-actions">
+
+                    <a href="/dashboard"
+                       class="primary-button">
+
+                        Return to dashboard
+
+                    </a>
+
+                    <a href="/login"
+                       class="secondary-button">
+
+                        Sign in
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <footer>
+
+                <span>Powered by HolloConnect AI</span>
+
+                <span>
+                    Intelligent Business Operations
+                </span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

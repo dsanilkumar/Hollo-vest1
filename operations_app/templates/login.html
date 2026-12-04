@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color"
+          content="#202822">
+
+    <title>Sign In | Hollovest</title>
+
+    <link rel="stylesheet"
+          href="/static/css/auth.css">
+
+    <script src="/static/js/auth.js" defer></script>
+</head>
+
+<body class="login-body">
+
+    <main class="login-layout">
+
+        <section class="brand-panel">
+
+            <div class="brand-top">
+
+                <div class="brand-logo">
+                    <span class="logo-symbol">H</span>
+
+                    <div>
+                        <strong>HOLLOVEST</strong>
+                        <small>INTELLIGENT OPERATIONS</small>
+                    </div>
+                </div>
+
+                <span class="edition">
+                    BUSINESS WORKSPACE
+                </span>
+
+            </div>
+
+            <div class="architecture-art"
+                 aria-hidden="true">
+
+                <svg viewBox="0 0 500 420">
+
+                    <g fill="none"
+                       stroke="currentColor"
+                       stroke-width="0.9">
+
+                        <path d="M40 390 L40 150 L185 65 L185 390"/>
+                        <path d="M65 390 L65 165 L210 80 L210 390"/>
+                        <path d="M90 390 L90 180 L235 95 L235 390"/>
+                        <path d="M115 390 L115 195 L260 110 L260 390"/>
+                        <path d="M140 390 L140 210 L285 125 L285 390"/>
+                        <path d="M165 390 L165 225 L310 140 L310 390"/>
+
+                        <path d="M185 65 L410 180 L410 390"/>
+                        <path d="M210 80 L435 195 L435 390"/>
+                        <path d="M235 95 L460 210 L460 390"/>
+
+                        <path d="M40 220 L185 135 L410 250"/>
+                        <path d="M40 260 L185 175 L410 290"/>
+                        <path d="M40 300 L185 215 L410 330"/>
+                        <path d="M40 340 L185 255 L410 370"/>
+
+                        <path d="M0 390 H500"/>
+
+                        <path d="M185 65 V390"/>
+                        <path d="M260 103 V390"/>
+                        <path d="M335 142 V390"/>
+
+                    </g>
+
+                </svg>
+
+            </div>
+
+            <div class="brand-content">
+
+                <p class="eyebrow gold">
+                    THE FUTURE OF CONNECTED BUSINESS
+                </p>
+
+                <h1>
+                    Built for<br>
+                    better business<span>.</span>
+                </h1>
+
+                <p class="brand-description">
+                    Connecting people, customers and
+                    business operations through one
+                    intelligent workspace.
+                </p>
+
+                <div class="business-tags">
+                    <span>Real Estate</span>
+                    <span>Interiors</span>
+                    <span>Construction</span>
+                </div>
+
+            </div>
+
+            <div class="brand-footer">
+                <span>IVORY CONSTRUCTION</span>
+                <span>EST. WORKSPACE 01</span>
+            </div>
+
+        </section>
+
+        <section class="form-panel">
+
+            <div class="login-card">
+
+                <div class="mobile-brand">
+                    HOLLOVEST
+                </div>
+
+                <div class="secure-label">
+                    <span class="status-dot"></span>
+                    SECURE EMPLOYEE PORTAL
+                </div>
+
+                <h2>Welcome back.</h2>
+
+                <p class="form-description">
+                    Sign in to access your Hollovest workspace.
+                </p>
+      
+                 <form id="loginForm"
+               method="post"
+            action="/api/v1/browser/login">
+
+               
+                    <div class="input-group">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="username"
+                            maxlength="254"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="input-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                maxlength="128"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="togglePassword"
+                                class="password-toggle"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                                Show
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="loginError"
+                        class="error-message"
+                        role="alert"
+                        hidden>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="loginButton"
+                        class="primary-button">
+
+                        <span id="buttonText">
+                            Sign in to workspace
+                        </span>
+
+                        <span
+                            id="buttonSpinner"
+                            class="spinner"
+                            hidden>
+                        </span>
+
+                    </button>
+
+                </form>
+
+                <div class="security-note">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+                        <path d="m9 12 2 2 4-4"/>
+
+                    </svg>
+
+                    <span>
+                        Authorized personnel only.
+                        Contact your administrator for access.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <footer class="login-footer">
+                Powered by HolloConnect AI · <a href="/portal">Switch workspace</a>
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

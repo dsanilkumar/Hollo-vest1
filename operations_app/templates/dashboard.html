@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color"
+          content="#202822">
+
+    <title>Operations Dashboard | Hollovest</title>
+
+    <link rel="stylesheet"
+          href="/static/css/dashboard.css">
+
+    <script src="/static/js/auth.js" defer></script>
+
+    <script src="/static/js/dashboard.js" defer></script>
+
+</head>
+
+<body>
+
+    
+
+    <div class="workspace">
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"
+             hidden>
+        </div>
+
+        {% include "components/sidebar.html" %}
+
+        <main class="main-content">
+
+            {% include "components/topbar.html" %}
+
+            <div class="content">
+
+                <section class="hero">
+
+                    <div class="hero-art"
+                         aria-hidden="true">
+
+                        <svg viewBox="0 0 400 250">
+
+                            <g fill="none"
+                               stroke="currentColor"
+                               stroke-width="0.8">
+
+                                {% for n in range(12) %}
+
+                                <path d="M{{ 25 + n * 18 }} 240
+                                         V{{ 25 + n * 9 }}
+                                         L{{ 130 + n * 18 }}
+                                         {{ 5 + n * 9 }}
+                                         V240"/>
+
+                                {% endfor %}
+
+                                <path d="M0 240 H400"/>
+
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="hero-content">
+
+                        <p class="eyebrow gold">
+                            CONNECTED BUSINESS INTELLIGENCE
+                        </p>
+
+                        <h2>
+                            Manage. Connect. Grow<span>.</span>
+                        </h2>
+
+                        <p>
+                            Welcome, {{ user.full_name }}.
+                            Your intelligent business workspace
+                            brings people, customers and
+                            operations together.
+                        </p>
+
+                        <div class="hero-status">
+
+                            <span class="status-dot"></span>
+
+                            Authenticated workspace
+
+                        </div>
+
+                    </div>
+
+                    <span class="hero-edition">
+                        HOLLOVEST / OPERATIONS 01
+                    </span>
+
+                </section>
+
+                {% if dashboard.is_admin %}
+
+                <section class="section">
+
+                    <div class="section-header">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                BUSINESS INTELLIGENCE
+                            </p>
+
+                            <h2>Workspace at a glance</h2>
+
+                        </div>
+
+                        <button id="refreshButton"
+                                class="outline-button">
+
+                            Refresh data
+
+                        </button>
+
+                    </div>
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-icon">▤</span>
+                                <small>LIVE DATABASE</small>
+                            </div>
+
+                            <p>Active branches</p>
+
+                            <h3 data-stat="active_branches">
+                                {{ dashboard.stats.active_branches }}
+                            </h3>
+
+                            <span class="stat-description">
+                                Registered active offices
+                            </span>
+
+                        </article>
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-icon">◇</span>
+                                <small>LIVE DATABASE</small>
+                            </div>
+
+                            <p>Departments</p>
+
+                            <h3 data-stat="active_departments">
+                                {{ dashboard.stats.active_departments }}
+                            </h3>
+
+                            <span class="stat-description">
+                                Active business divisions
+                            </span>
+
+                        </article>
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-icon">◎</span>
+                                <small>LIVE DATABASE</small>
+                            </div>
+
+                            <p>Staff accounts</p>
+
+                            <h3 data-stat="total_staff">
+                                {{ dashboard.stats.total_staff }}
+                            </h3>
+
+                            <span class="stat-description">
+                                Registered staff login accounts
+                            </span>
+
+                        </article>
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-icon">✓</span>
+                                <small>LIVE DATABASE</small>
+                            </div>
+
+                            <p>Active staff accounts</p>
+
+                            <h3 data-stat="active_staff">
+                                {{ dashboard.stats.active_staff }}
+                            </h3>
+
+                            <span class="stat-description">
+                                Staff accounts enabled
+                            </span>
+
+                        </article>
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-icon">◷</span>
+                                <small>LIVE DATABASE</small>
+                            </div>
+
+                            <p>Inactive staff accounts</p>
+
+                            <h3 data-stat="inactive_staff">
+                                {{ dashboard.stats.inactive_staff }}
+                            </h3>
+
+                            <span class="stat-description">
+                                Staff accounts disabled
+                            </span>
+
+                        </article>
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-icon">⊙</span>
+                                <small>LIVE DATABASE</small>
+                            </div>
+
+                            <p>Active sessions</p>
+
+                            <h3 data-stat="active_sessions">
+                                {{ dashboard.stats.active_sessions }}
+                            </h3>
+
+                            <span class="stat-description">
+                                Valid authentication sessions
+                            </span>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <section class="business-grid">
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <p class="eyebrow">
+                                    ORGANIZATION
+                                </p>
+
+                                <h2>Business departments</h2>
+                            </div>
+
+                            <span class="panel-icon">◇</span>
+
+                        </div>
+
+                        <div id="departmentList"
+                             class="record-list">
+
+                            {% for department in dashboard.departments %}
+
+                            <div class="record">
+
+                                <div class="record-icon">
+                                    {{ department.code }}
+                                </div>
+
+                                <div class="record-details">
+
+                                    <strong>
+                                        {{ department.name }}
+                                    </strong>
+
+                                    <small>
+                                        {{ department.service }}
+                                    </small>
+
+                                </div>
+
+                                <span class="active-label">
+                                    Active
+                                </span>
+
+                            </div>
+
+                            {% else %}
+
+                            <div class="empty-state">
+                                No active departments registered.
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </article>
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <p class="eyebrow">
+                                    COMPANY NETWORK
+                                </p>
+
+                                <h2>Branch locations</h2>
+                            </div>
+
+                            <span class="panel-icon">▤</span>
+
+                        </div>
+
+                        <div id="branchList"
+                             class="record-list">
+
+                            {% for branch in dashboard.branches %}
+
+                            <div class="record">
+
+                                <div class="record-icon">
+                                    {{ branch.code[:5] }}
+                                </div>
+
+                                <div class="record-details">
+
+                                    <strong>
+                                        {{ branch.name }}
+                                    </strong>
+
+                                    <small>
+                                        {{ branch.city }}
+                                    </small>
+
+                                </div>
+
+                                <span class="active-label">
+                                    Active
+                                </span>
+
+                            </div>
+
+                            {% else %}
+
+                            <div class="empty-state">
+                                No active branches registered.
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <section class="section">
+
+                    <div class="section-header">
+
+                        <div>
+                            <p class="eyebrow">
+                                SECURITY MONITORING
+                            </p>
+
+                            <h2>Recent security activity</h2>
+                        </div>
+
+                        <span class="live-label">
+
+                            <span class="status-dot"></span>
+
+                            Database records
+
+                        </span>
+
+                    </div>
+
+                    <article class="panel activity-panel">
+
+                        <div id="activityList"
+                             class="record-list">
+
+                            {% for event in dashboard.recent_activity %}
+
+                            <div class="record">
+
+                                <div class="record-icon">
+                                    ◷
+                                </div>
+
+                                <div class="record-details">
+
+                                    <strong>
+                                        {{ event.action }}
+                                    </strong>
+
+                                    <small class="event-date"
+                                           data-date="{{ event.created_at }}">
+
+                                        {{ event.created_at }}
+
+                                    </small>
+
+                                </div>
+
+                                <span class="event-outcome
+                                    {% if event.outcome == 'success' %}
+                                        success
+                                    {% else %}
+                                        failure
+                                    {% endif %}">
+
+                                    {{ event.outcome | title }}
+
+                                </span>
+
+                            </div>
+
+                            {% else %}
+
+                            <div class="empty-state">
+                                No recent security activity.
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <section class="section">
+
+                    <div class="section-header">
+
+                        <div>
+                            <p class="eyebrow">
+                                CONNECTED WORKSPACE
+                            </p>
+
+                            <h2>Business operations</h2>
+                        </div>
+
+                    </div>
+
+                    <div class="modules-grid">
+
+                        {% for module in [
+                            ("Inventory Management",
+                             "Properties, construction and interiors", "/dashboard/inventory"),
+                            ("Employee Management",
+                             "Staff profiles, skills and workload", "/dashboard/employees"),
+                            ("Biometric Attendance",
+                             "Employee presence and device integration", "/dashboard/attendance"),
+                            ("Reception Management",
+                             "Customer visits and check-in", "/dashboard/reception"),
+                            ("Intelligent Assignment",
+                             "Match customers with suitable employees", "/dashboard/assignment"),
+                            ("Lead Approvals",
+                             "Qualified customer approval workflow", "/dashboard/approvals"),
+                            ("Appointments",
+                             "Customer meetings and notifications", "/dashboard/appointments"),
+                            ("Business Analytics",
+                             "Real operational performance reports", "/dashboard/analytics")
+                        ] %}
+
+                        <article class="module-card">
+
+                            <span class="module-status">
+                                WORKSPACE
+                            </span>
+
+                            <h3><a href="{{ module[2] }}" style="color:inherit">{{ module[0] }}</a></h3>
+
+                            <p>{{ module[1] }}</p>
+
+                        </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+                {% else %}
+
+                <section class="section">
+
+                    <div class="section-header">
+
+                        <div>
+                            <p class="eyebrow">
+                                PERSONAL WORKSPACE
+                            </p>
+
+                            <h2>Your operations workspace</h2>
+                        </div>
+
+                    </div>
+
+                    <article class="panel">
+
+                        <h3>Welcome to Hollovest</h3>
+
+                        <p class="muted-text">
+                            Open Attendance, Employee Assignments, Appointments or Notifications from your workspace navigation.
+                        </p>
+
+                    </article>
+
+                </section>
+
+                {% endif %}
+
+                <section class="section">
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <p class="eyebrow">
+                                    ACCOUNT INFORMATION
+                                </p>
+
+                                <h2>Your profile</h2>
+                            </div>
+
+                            <span class="active-label">
+                                Active account
+                            </span>
+
+                        </div>
+
+                        <div class="profile-grid">
+
+                            <div>
+                                <small>Full name</small>
+                                <strong>{{ user.full_name }}</strong>
+                            </div>
+
+                            <div>
+                                <small>Email address</small>
+                                <strong>{{ user.email }}</strong>
+                            </div>
+
+                            <div>
+                                <small>Access role</small>
+                                <strong>{{ role_name }}</strong>
+                            </div>
+
+                            <div>
+                                <small>Organization</small>
+                                <strong>
+                                    {{ dashboard.company_name }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>Assigned branch</small>
+                                <strong>
+                                    {{ dashboard.branch_name }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>Authentication</small>
+                                <strong>Protected session</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <p id="logoutError"
+                   class="error-message"
+                   role="alert"
+                   hidden>
+                </p>
+
+                <p id="dashboardMessage"
+                   class="dashboard-message"
+                   role="status"
+                   hidden>
+                </p>
+
+                <footer class="footer">
+
+                    <span>
+                        Powered by HolloConnect AI
+                    </span>
+
+                    <span>
+                        Intelligent Business Operations
+                    </span>
+
+                    <span>
+                        Version 0.1.0
+                    </span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

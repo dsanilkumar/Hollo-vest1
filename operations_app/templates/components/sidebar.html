@@ -1,0 +1,134 @@
+<aside id="sidebar" class="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-mark">H</div>
+
+        <div>
+
+            <strong>HOLLOVEST</strong>
+
+            <small>
+                INTELLIGENT OPERATIONS
+            </small>
+
+        </div>
+
+    </div>
+
+    <div class="organization-card">
+
+        <span>YOUR WORKSPACE</span>
+
+        <strong id="sidebarCompany">
+
+            {% if dashboard is defined %}
+
+                {{ dashboard.company_name }}
+
+            {% elif organization_name is defined %}
+
+                {{ organization_name }}
+
+            {% elif user.role == "super_admin" %}
+
+                Platform Administration
+
+            {% else %}
+
+                {{ user.full_name }}
+
+            {% endif %}
+
+        </strong>
+
+        <small>{{ role_name }}</small>
+
+    </div>
+
+    <nav class="navigation"
+         aria-label="Workspace navigation">
+        <a href="/portal" class="nav-item"><span class="nav-icon">↔</span><span>Switch workspace</span></a>
+
+        {% for group in get_navigation(
+            user.role,
+            request.url.path
+        ) %}
+
+            <p class="nav-heading
+                {% if not loop.first %}
+                    administration
+                {% endif %}">
+
+                {{ group.heading }}
+
+            </p>
+
+            {% for item in group["items"] %}
+
+                {% if item.enabled %}
+
+                    <a href="{{ item.path }}"
+                       class="nav-item
+                       {% if item.active %}
+                           selected
+                       {% endif %}"
+                       {% if item.active %}
+                           aria-current="page"
+                       {% endif %}>
+
+                        <span class="nav-icon"
+                              aria-hidden="true">
+
+                            {{ item.symbol }}
+
+                        </span>
+
+                        <span>{{ item.label }}</span>
+
+                    </a>
+
+                {% else %}
+
+                    <div class="nav-item unavailable"
+                         aria-disabled="true">
+
+                        <span class="nav-icon"
+                              aria-hidden="true">
+
+                            {{ item.symbol }}
+
+                        </span>
+
+                        <span>{{ item.label }}</span>
+
+                        <small>Soon</small>
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% endfor %}
+
+    </nav>
+
+    {% if user.role in ('company_admin', 'super_admin') %}
+    <div id="adminResetPanel" hidden style="padding:8px 12px"><button id="adminResetButton" type="button" class="outline-button" style="width:100%;font-size:12px">Reset customer activity</button><small id="adminResetStatus" role="status" style="display:block;color:inherit;margin-top:6px"></small></div>
+    {% endif %}
+    <div class="sidebar-footer">
+
+        <span class="status-dot"></span>
+
+        <div>
+
+            <strong>Workspace active</strong>
+
+            <small>Hollovest v0.1.0</small>
+
+        </div>
+
+    </div>
+
+</aside>

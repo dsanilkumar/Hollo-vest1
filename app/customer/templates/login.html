@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-layout">
+
+    <div class="auth-visual">
+
+        <p class="eyebrow">HOLLOVEST / CUSTOMER EXPERIENCE</p>
+
+        <h2>
+            Your next chapter<br>
+            begins here.
+        </h2>
+
+        <p>
+            One account for your property interests,
+            design ideas and construction journey.
+        </p>
+
+        <span class="auth-decoration">I.</span>
+
+    </div>
+
+    <div class="auth-form-container">
+
+        <p class="eyebrow">WELCOME BACK</p>
+
+        <h1>Sign in.</h1>
+
+        <p class="muted">
+            Access your personal Hollovest workspace.
+        </p>
+
+        <form id="loginForm" method="post">
+
+            <label for="email">
+                Email address
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                maxlength="255"
+                placeholder="you@example.com"
+                required>
+
+            <label for="password">
+                Password
+            </label>
+
+            <div class="password-field">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    maxlength="128"
+                    placeholder="Enter your password"
+                    required>
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    data-password="password">
+                    Show
+                </button>
+
+            </div>
+
+            <button type="submit"
+                    class="button full-width">
+                Sign in ↗
+            </button>
+
+            <p class="form-status"
+               id="loginStatus"
+               role="status"
+               aria-live="polite"></p>
+
+        </form>
+
+        <p class="auth-switch">
+            New to Ivory?
+            <a href="/website/register">
+                Create an account
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

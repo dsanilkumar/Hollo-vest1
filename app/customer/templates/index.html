@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <p class="eyebrow">
+            REAL ESTATE / INTERIORS / CONSTRUCTION
+        </p>
+
+        <h1>
+            Spaces for life.<br>
+            <em>Built around you.</em>
+        </h1>
+
+        <p class="hero-description">
+            Discover possibilities, find the right
+            property and bring your vision to life
+            with Ivory Construction.
+        </p>
+
+        <div class="hero-actions">
+
+            <a href="#intelligence"
+               class="button">
+                Explore with Ivory ↗
+            </a>
+
+            <a href="#services"
+               class="text-link">
+                Discover our services ↓
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-visual"
+         role="img"
+         aria-label="Abstract architectural design">
+
+        <div class="architecture-sun"></div>
+        <div class="architecture-wall"></div>
+        <div class="architecture-arch"></div>
+        <div class="architecture-shadow"></div>
+
+        <div class="visual-caption">
+            <span>01 / IVORY</span>
+            <strong>Beyond buildings.</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="service-strip">
+
+    <span>REAL ESTATE</span>
+    <span>✳</span>
+    <span>INTERIORS</span>
+    <span>✳</span>
+    <span>CONSTRUCTION</span>
+    <span>✳</span>
+    <span>ARCHITECTURE</span>
+
+</section>
+
+
+<section class="section intelligence"
+         id="intelligence">
+
+    <div class="section-heading">
+
+        <p class="eyebrow">01 / IVORY INTELLIGENCE</p>
+
+        <h2>
+            Your vision.<br>
+            <em>Our starting point.</em>
+        </h2>
+
+        <p>
+            Tell us what you are looking for.
+            Start with your own words.
+        </p>
+
+    </div>
+<div class="assistant-panel">
+
+    <div class="assistant-header">
+
+        <div class="assistant-icon">✳</div>
+
+        <div>
+            <h3>Hollovest Assistant</h3>
+
+            <p>
+                Your property and service requirements
+            </p>
+        </div>
+
+    </div>
+
+    <form id="enquiryForm" method="post">
+
+        <label for="serviceType">
+            What service are you interested in?
+        </label>
+
+        <select id="serviceType">
+
+            <option value="">
+                Not sure yet
+            </option>
+
+            <option value="real_estate">
+                Real Estate
+            </option>
+
+            <option value="interiors">
+                Interior Designing
+            </option>
+
+            <option value="construction">
+                Construction
+            </option>
+
+            <option value="renovation">
+                Renovation
+            </option>
+
+            <option value="architecture">
+                Architecture
+            </option>
+
+            <option value="consultation">
+                Consultation
+            </option>
+
+        </select>
+
+        <div id="locationSuggestions" hidden>
+            <label for="preferredCity">Choose from listed locations (optional)</label>
+            <select id="preferredCity" aria-label="Listed city"><option value="">Choose city</option></select>
+            <label for="preferredLocality">Preferred locality</label>
+            <select id="preferredLocality" aria-label="Listed locality"><option value="">Any locality</option></select>
+            <button type="button" id="useListedLocation" class="suggestion">Add selected location to my description</button>
+            <p class="small-note">You can also type any other location in your enquiry. These suggestions are from currently listed inventory.</p>
+        </div>
+        <label for="requirement">
+            Describe your requirements
+        </label>
+
+        <textarea
+            id="requirement"
+            minlength="10"
+            maxlength="2000"
+            rows="5"
+            placeholder="I want a residential plot in Bengaluru within ₹1.2 crore..."
+            required></textarea>
+
+        <div class="character-counter">
+            <span id="characterCount">0</span>/2000
+        </div>
+
+        <div class="suggestions">
+
+            <button
+                type="button"
+                class="suggestion"
+                data-service-type="real_estate"
+                data-prompt="I want to purchase a residential plot.">
+                Find land
+            </button>
+
+            <button
+                type="button"
+                class="suggestion"
+                data-service-type="interiors"
+                data-prompt="I want interior design services for my home.">
+                Design my home
+            </button>
+
+            <button
+                type="button"
+                class="suggestion"
+                data-service-type="construction"
+                data-prompt="I want to construct a residential house.">
+                Build a house
+            </button>
+
+        </div>
+
+        <fieldset class="consent-options">
+
+            <legend>
+                Communication preferences
+            </legend>
+
+            <p class="small-note">
+                Optional: Allow Ivory Construction to contact
+                you about your enquiries through these channels.
+            </p>
+
+            <label class="consent-label">
+
+                <input
+                    type="checkbox"
+                    id="consentWhatsapp">
+
+                <span>
+                    WhatsApp follow-up
+                </span>
+
+            </label>
+
+            <label class="consent-label">
+
+                <input
+                    type="checkbox"
+                    id="consentPhone">
+
+                <span>
+                    Telephone follow-up,
+                    including AI-assisted calls
+                </span>
+
+            </label>
+
+            <label class="consent-label">
+
+                <input
+                    type="checkbox"
+                    id="consentEmail">
+
+                <span>
+                    Email follow-up
+                </span>
+
+            </label>
+
+        </fieldset>
+
+        <button
+            type="submit"
+            class="button full-width"
+            id="submitEnquiry">
+
+            Submit my enquiry ↗
+
+        </button>
+
+        <p
+            class="form-status"
+            id="enquiryStatus"
+            role="status"
+            aria-live="polite"></p>
+
+        <a
+            id="enquiryAccountLink"
+            href="/website/login"
+            class="text-link"
+            hidden>
+
+            Sign in to submit your enquiry ↗
+
+        </a>
+
+        <p class="small-note">
+
+            Your enquiry will be securely saved to your
+            customer workspace. Automated recommendations
+            and follow-up communications are not yet enabled.
+
+        </p>
+
+    </form>
+
+</div>
+
+</section>
+
+
+<section class="section services" id="services">
+
+    <div class="section-heading">
+
+        <p class="eyebrow">02 / WHAT WE DO</p>
+
+        <h2>
+            One vision.<br>
+            <em>Many possibilities.</em>
+        </h2>
+
+    </div>
+
+    <div class="service-grid">
+
+        <article class="service-card">
+
+            <div class="service-art estate-art">
+                <span>01</span>
+            </div>
+
+            <div class="service-body">
+                <p class="eyebrow">DISCOVER</p>
+                <h3>Real Estate</h3>
+                <p>
+                    Explore land, residential properties
+                    and commercial opportunities.
+                </p>
+                <a href="#intelligence"
+                   data-service="I am looking for a property.">
+                    Explore possibilities ↗
+                </a>
+            </div>
+
+        </article>
+
+        <article class="service-card">
+
+            <div class="service-art interior-art">
+                <span>02</span>
+            </div>
+
+            <div class="service-body">
+                <p class="eyebrow">DESIGN</p>
+                <h3>Interiors</h3>
+                <p>
+                    Create functional, thoughtful interiors
+                    that reflect your lifestyle.
+                </p>
+                <a href="#intelligence"
+                   data-service="I need interior design services.">
+                    Explore possibilities ↗
+                </a>
+            </div>
+
+        </article>
+
+        <article class="service-card">
+
+            <div class="service-art construction-art">
+                <span>03</span>
+            </div>
+
+            <div class="service-body">
+                <p class="eyebrow">BUILD</p>
+                <h3>Construction</h3>
+                <p>
+                    Transform your architectural vision
+                    into a carefully planned project.
+                </p>
+                <a href="#intelligence"
+                   data-service="I need construction services.">
+                    Explore possibilities ↗
+                </a>
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="section process-section">
+
+    <div class="section-heading">
+        <p class="eyebrow">03 / YOUR JOURNEY</p>
+        <h2>From idea to reality.</h2>
+        <p>
+            Our planned intelligent customer experience.
+        </p>
+    </div>
+
+    <div class="process-grid">
+
+        <article>
+            <span>01</span>
+            <h3>Tell us</h3>
+            <p>Share your requirements and preferences.</p>
+        </article>
+
+        <article>
+            <span>02</span>
+            <h3>Discover</h3>
+            <p>Explore suitable company offerings.</p>
+        </article>
+
+        <article>
+            <span>03</span>
+            <h3>Connect</h3>
+            <p>Discuss your plans with the right specialist.</p>
+        </article>
+
+        <article>
+            <span>04</span>
+            <h3>Build</h3>
+            <p>Move forward with your chosen project.</p>
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="section about-section" id="about">
+
+    <p class="eyebrow">04 / ABOUT IVORY</p>
+
+    <h2>
+        More than spaces.<br>
+        Meaningful experiences.
+    </h2>
+
+    <p>
+        Hollovest brings property discovery,
+        interior design and construction services
+        together through a unified digital experience.
+    </p>
+
+    <a href="/website/register"
+       class="button button-light">
+        Begin your journey ↗
+    </a>
+
+</section>
+
+{% endblock %}

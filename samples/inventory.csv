@@ -1,0 +1,2 @@
+code,title,service,city,locality,property_type,area_sqft,price_inr,availability,description,is_active
+DEMO-ONLY-001,Example residential plot,real_estate,Bengaluru,Indiranagar,plot,1500,10000000,unavailable,Fictional example for import testing only,true

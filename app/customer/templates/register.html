@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-layout">
+
+    <div class="auth-visual register-visual">
+
+        <p class="eyebrow">HOLLOVEST / BEGIN SOMETHING NEW</p>
+
+        <h2>
+            Every great space<br>
+            starts with an idea.
+        </h2>
+
+        <p>
+            Create your personal account and take
+            the first step towards your next project.
+        </p>
+
+        <span class="auth-decoration">I.</span>
+
+    </div>
+
+    <div class="auth-form-container">
+
+        <p class="eyebrow">YOUR JOURNEY STARTS HERE</p>
+
+        <h1>Create account.</h1>
+
+        <p class="muted">
+            Become part of the Ivory experience.
+        </p>
+
+        <form id="registerForm" method="post">
+
+            <label for="fullName">
+                Full name
+            </label>
+
+            <input
+                type="text"
+                id="fullName"
+                name="full_name"
+                autocomplete="name"
+                minlength="2"
+                maxlength="150"
+                placeholder="Your full name"
+                required>
+
+            <label for="registerEmail">
+                Email address
+            </label>
+
+            <input
+                type="email"
+                id="registerEmail"
+                name="email"
+                autocomplete="email"
+                maxlength="255"
+                placeholder="you@example.com"
+                required>
+
+            <label for="phone">
+                Phone number
+            </label>
+
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                autocomplete="tel"
+                minlength="10"
+                maxlength="30"
+                placeholder="+91 9876543210"
+                required>
+
+            <label for="registerPassword">
+                Password
+            </label>
+
+            <div class="password-field">
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    name="password"
+                    autocomplete="new-password"
+                    minlength="12"
+                    maxlength="128"
+                    placeholder="Minimum 12 characters"
+                    required>
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    data-password="registerPassword">
+                    Show
+                </button>
+
+            </div>
+
+            <label for="confirmPassword">
+                Confirm password
+            </label>
+
+            <input
+                type="password"
+                id="confirmPassword"
+                autocomplete="new-password"
+                minlength="12"
+                maxlength="128"
+                placeholder="Re-enter your password"
+                required>
+
+            <p class="small-note">
+                Development environment.
+                Creating an account does not grant
+                permission for marketing calls or messages.
+            </p>
+
+            <button type="submit"
+                    class="button full-width">
+                Create account ↗
+            </button>
+
+            <p class="form-status"
+               id="registerStatus"
+               role="status"
+               aria-live="polite"></p>
+
+        </form>
+
+        <p class="auth-switch">
+            Already have an account?
+            <a href="/website/login">
+                Sign in
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

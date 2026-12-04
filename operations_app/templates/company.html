@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Company Management | Hollovest</title>
+
+    <link rel="stylesheet"
+          href="/static/css/dashboard.css">
+
+    <link rel="stylesheet"
+          href="/static/css/company.css">
+
+    <script src="/static/js/auth.js" defer></script>
+
+    <script src="/static/js/dashboard.js" defer></script>
+
+    <script src="/static/js/company.js" defer></script>
+
+</head>
+
+<body>
+
+    <div class="workspace">
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"
+             hidden>
+        </div>
+
+        {% include "components/sidebar.html" %}
+
+        <main class="main-content">
+
+            {% include "components/topbar.html" %}
+
+            <div class="content">
+
+                <div class="organization-selector">
+
+                    <label for="organizationSelect">
+                        Select organization
+                    </label>
+
+                    <select id="organizationSelect">
+
+                        {% for organization in organizations %}
+
+                        <option value="{{ organization.id }}">
+
+                            {{ organization.name }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <p id="pageError"
+                   class="error-message"
+                   role="alert"
+                   hidden>
+                </p>
+
+                <p id="pageLoading"
+                   class="loading-message">
+
+                    Loading company information...
+
+                </p>
+
+                <div id="companyContent" hidden>
+
+                    <section class="hero company-hero">
+
+                        <div class="hero-content">
+
+                            <p class="eyebrow gold">
+                                ORGANIZATION PROFILE
+                            </p>
+
+                            <h2 id="companyName">
+                                Company
+                            </h2>
+
+                            <p>
+                                Manage your organization,
+                                branch network and
+                                business departments.
+                            </p>
+
+                            <div class="company-meta">
+
+                                <span id="companySlug"></span>
+
+                                <span class="status-dot"></span>
+
+                                Active organization
+
+                            </div>
+
+                            <button id="editCompanyButton"
+                                    class="hero-button">
+
+                                Edit company information
+
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <section class="section">
+
+                        <div class="stats-grid company-stats">
+
+                            {% for label, key, symbol in [
+                                ("Total branches",
+                                 "total_branches", "▤"),
+                                ("Active branches",
+                                 "active_branches", "✓"),
+                                ("Inactive branches",
+                                 "inactive_branches", "◷"),
+                                ("Total departments",
+                                 "total_departments", "◇"),
+                                ("Active departments",
+                                 "active_departments", "✓"),
+                                ("Inactive departments",
+                                 "inactive_departments", "◷")
+                            ] %}
+
+                            <article class="stat-card">
+
+                                <div class="stat-top">
+
+                                    <span class="stat-icon">
+                                        {{ symbol }}
+                                    </span>
+
+                                    <small>LIVE DATABASE</small>
+
+                                </div>
+
+                                <p>{{ label }}</p>
+
+                                <h3 data-company-stat="{{ key }}">
+                                    —
+                                </h3>
+
+                            </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                    <section class="section panel">
+
+                        <div class="section-header">
+
+                            <div>
+
+                                <p class="eyebrow">
+                                    COMPANY NETWORK
+                                </p>
+
+                                <h2>Branch directory</h2>
+
+                            </div>
+
+                            <button id="addBranchButton"
+                                    class="action-button">
+
+                                + Add branch
+
+                            </button>
+
+                        </div>
+
+                        <div class="filter-bar">
+
+                            <input id="branchSearch"
+                                   type="search"
+                                   aria-label="Search branches"
+                                   placeholder="Search name, code or city">
+
+                            <select id="branchFilter"
+                                    aria-label="Filter branch status">
+
+                                <option value="all">
+                                    All statuses
+                                </option>
+
+                                <option value="active">
+                                    Active
+                                </option>
+
+                                <option value="inactive">
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table class="management-table">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Branch</th>
+                                        <th>Code</th>
+                                        <th>City</th>
+                                        <th>Address</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="branchRows"></tbody>
+
+                            </table>
+
+                        </div>
+
+                    </section>
+
+                    <section class="section panel">
+
+                        <div class="section-header">
+
+                            <div>
+
+                                <p class="eyebrow">
+                                    BUSINESS DIVISIONS
+                                </p>
+
+                                <h2>Department directory</h2>
+
+                            </div>
+
+                            <button id="addDepartmentButton"
+                                    class="action-button">
+
+                                + Add department
+
+                            </button>
+
+                        </div>
+
+                        <div class="filter-bar">
+
+                            <input id="departmentSearch"
+                                   type="search"
+                                   aria-label="Search departments"
+                                   placeholder="Search name, code or service">
+
+                            <select id="departmentFilter"
+                                    aria-label="Filter department status">
+
+                                <option value="all">
+                                    All statuses
+                                </option>
+
+                                <option value="active">
+                                    Active
+                                </option>
+
+                                <option value="inactive">
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table class="management-table">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>Code</th>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="departmentRows"></tbody>
+
+                            </table>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <dialog id="companyDialog"
+                        class="management-dialog"
+                        aria-labelledby="companyDialogTitle">
+
+                    <form id="companyForm">
+
+                        <div class="dialog-heading">
+
+                            <div>
+
+                                <p class="eyebrow">
+                                    ORGANIZATION
+                                </p>
+
+                                <h2 id="companyDialogTitle">
+                                    Edit company
+                                </h2>
+
+                            </div>
+
+                            <button type="button"
+                                    class="close-button"
+                                    data-close="companyDialog"
+                                    aria-label="Close">
+
+                                ×
+
+                            </button>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="companyNameInput">
+                                Company name
+                            </label>
+
+                            <input id="companyNameInput"
+                                   required
+                                   minlength="2"
+                                   maxlength="150">
+
+                        </div>
+
+                        <p class="form-note">
+                            The permanent organization identifier
+                            and slug remain unchanged.
+                        </p>
+
+                        <p id="companyFormError"
+                           class="error-message"
+                           role="alert"
+                           hidden>
+                        </p>
+
+                        <div class="dialog-actions">
+
+                            <button type="button"
+                                    class="outline-button"
+                                    data-close="companyDialog">
+
+                                Cancel
+
+                            </button>
+
+                            <button type="submit"
+                                    class="action-button">
+
+                                Save changes
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                <dialog id="branchDialog"
+                        class="management-dialog"
+                        aria-labelledby="branchDialogTitle">
+
+                    <form id="branchForm">
+
+                        <div class="dialog-heading">
+
+                            <div>
+
+                                <p class="eyebrow">
+                                    BRANCH MANAGEMENT
+                                </p>
+
+                                <h2 id="branchDialogTitle">
+                                    Add branch
+                                </h2>
+
+                            </div>
+
+                            <button type="button"
+                                    class="close-button"
+                                    data-close="branchDialog"
+                                    aria-label="Close">
+
+                                ×
+
+                            </button>
+
+                        </div>
+
+                        <input type="hidden"
+                               id="branchId">
+
+                        <div class="field">
+
+                            <label for="branchName">
+                                Branch name
+                            </label>
+
+                            <input id="branchName"
+                                   minlength="2"
+                                   maxlength="150"
+                                   required>
+
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="field">
+
+                                <label for="branchCode">
+                                    Branch code
+                                </label>
+
+                                <input id="branchCode"
+                                       minlength="2"
+                                       maxlength="30"
+                                       pattern="[A-Z0-9_\\-]+"
+                                       placeholder="HYD01"
+                                       required>
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="branchCity">
+                                    City
+                                </label>
+
+                                <input id="branchCity"
+                                       minlength="2"
+                                       maxlength="100"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="branchAddress">
+                                Full address
+                            </label>
+
+                            <textarea id="branchAddress"
+                                      rows="3"
+                                      minlength="3"
+                                      maxlength="500"
+                                      required></textarea>
+
+                        </div>
+
+                        <div id="branchStatusField"
+                             class="field"
+                             hidden>
+
+                            <label for="branchStatus">
+                                Branch status
+                            </label>
+
+                            <select id="branchStatus">
+
+                                <option value="true">
+                                    Active
+                                </option>
+
+                                <option value="false">
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <p id="branchFormError"
+                           class="error-message"
+                           role="alert"
+                           hidden>
+                        </p>
+
+                        <div class="dialog-actions">
+
+                            <button type="button"
+                                    class="outline-button"
+                                    data-close="branchDialog">
+
+                                Cancel
+
+                            </button>
+
+                            <button type="submit"
+                                    class="action-button">
+
+                                Save branch
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                <dialog id="departmentDialog"
+                        class="management-dialog"
+                        aria-labelledby="departmentDialogTitle">
+
+                    <form id="departmentForm">
+
+                        <div class="dialog-heading">
+
+                            <div>
+
+                                <p class="eyebrow">
+                                    DEPARTMENT MANAGEMENT
+                                </p>
+
+                                <h2 id="departmentDialogTitle">
+                                    Add department
+                                </h2>
+
+                            </div>
+
+                            <button type="button"
+                                    class="close-button"
+                                    data-close="departmentDialog"
+                                    aria-label="Close">
+
+                                ×
+
+                            </button>
+
+                        </div>
+
+                        <input type="hidden"
+                               id="departmentId">
+
+                        <div class="field">
+
+                            <label for="departmentName">
+                                Department name
+                            </label>
+
+                            <input id="departmentName"
+                                   minlength="2"
+                                   maxlength="150"
+                                   required>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="departmentCode">
+                                Department code
+                            </label>
+
+                            <input id="departmentCode"
+                                   minlength="2"
+                                   maxlength="30"
+                                   pattern="[A-Z0-9_\\-]+"
+                                   required>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="departmentService">
+                                Service type
+                            </label>
+
+                            <select id="departmentService"
+                                    required>
+
+                                {% for service in service_types %}
+
+                                <option value="{{ service }}">
+
+                                    {{ service.replace("_", " ") | title }}
+
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div id="departmentStatusField"
+                             class="field"
+                             hidden>
+
+                            <label for="departmentStatus">
+                                Department status
+                            </label>
+
+                            <select id="departmentStatus">
+
+                                <option value="true">
+                                    Active
+                                </option>
+
+                                <option value="false">
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <p id="departmentFormError"
+                           class="error-message"
+                           role="alert"
+                           hidden>
+                        </p>
+
+                        <div class="dialog-actions">
+
+                            <button type="button"
+                                    class="outline-button"
+                                    data-close="departmentDialog">
+
+                                Cancel
+
+                            </button>
+
+                            <button type="submit"
+                                    class="action-button">
+
+                                Save department
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                <p id="logoutError"
+                   class="error-message"
+                   role="alert"
+                   hidden>
+                </p>
+
+                <p id="companyMessage"
+                   class="dashboard-message"
+                   role="status"
+                   hidden>
+                </p>
+
+                <footer class="footer">
+
+                    <span>Powered by HolloConnect AI</span>
+
+                    <span>Intelligent Business Operations</span>
+
+                    <span>Version 0.1.0</span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

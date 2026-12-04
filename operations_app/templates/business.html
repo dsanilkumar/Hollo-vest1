@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ title }} | Hollovest</title>
+
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/company.css">
+    <link rel="stylesheet" href="/static/css/users.css">
+    <link rel="stylesheet" href="/static/css/business.css?v=13">
+
+    <script src="/static/js/auth.js" defer></script>
+    <script src="/static/js/dashboard.js" defer></script>
+    <script src="/static/js/business.js?v=13" defer></script>
+</head>
+
+<body data-module="{{ module }}" data-role="{{ user.role }}">
+
+    <div class="workspace">
+
+        <div id="sidebarOverlay" class="sidebar-overlay" hidden></div>
+
+        {% include 'components/sidebar.html' %}
+
+        <main class="main-content">
+
+            {% include 'components/topbar.html' %}
+
+            <div class="content">
+
+                <section class="hero business-hero">
+                    <div class="hero-content">
+
+                        <p class="eyebrow gold">
+                            HOLLOVEST / CONNECTED OPERATIONS
+                        </p>
+
+                        <h2>{{ title }}<span>.</span></h2>
+
+                        <p>{{ description }}</p>
+
+                    </div>
+                </section>
+
+                <div class="organization-selector business-selector">
+
+                    <label for="businessOrg">Organization</label>
+
+                    <select id="businessOrg">
+
+                        {% for org in organizations %}
+
+                        <option value="{{ org.id }}">
+                            {{ org.name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <p id="businessError"
+                   class="error-message"
+                   role="alert"
+                   hidden></p>
+
+                <p id="businessNotice"
+                   class="business-notice"
+                   role="status"
+                   hidden></p>
+
+                <section class="section" id="metricSection" hidden>
+
+                    <div class="stats-grid" id="businessMetrics"></div>
+
+                </section>
+
+                <section class="section panel" id="directoryPanel">
+
+                    <div class="section-header">
+
+                        <div>
+
+                            <p class="eyebrow">OPERATIONAL RECORDS</p>
+
+                            <h2>
+                                {{ 'Employee Directory' if module == 'employees' else title }}
+                            </h2>
+
+                        </div>
+
+                        <div class="user-toolbar" id="businessActions">
+
+                            <button id="businessRefresh"
+                                    type="button"
+                                    class="outline-button">
+                                Refresh
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    {% if module == 'inventory' %}
+
+                    <p class="form-note">
+                        Only active, available inventory verified within
+                        the previous 30 days is included in customer
+                        matching. Imported items require manual verification.
+                    </p>
+
+                    {% elif module == 'biometric' %}
+
+                    <p class="form-note">
+                        No fingerprint images or templates are stored.
+                        Copy a device token at registration and configure
+                        your approved vendor bridge. The device receiver
+                        accepts normalized attendance events only.
+                    </p>
+
+                    {% elif module == 'attendance' %}
+
+                    <p class="form-note">
+                        Presence is inferred from the latest check-in
+                        within 18 hours. Device events must include a
+                        timezone and unique event ID.
+                    </p>
+
+                    {% elif module == 'assignment' %}
+
+                    <p class="form-note">
+                        Assignment uses deterministic eligibility and
+                        scoring, not a language model. If nobody qualifies,
+                        the visit or approved lead stays in the queue.
+                    </p>
+
+                    {% elif module == 'approvals' %}
+
+                    <p class="form-note">
+                        Qualified leads arrive through the authenticated
+                        integration API. A team leader or administrator
+                        must approve a lead before assignment.
+                    </p>
+
+                    {% elif module == 'notifications' %}
+
+                    <p class="form-note">
+                        These messages are stored in the application.
+                        SMS, WhatsApp, email and push delivery
+                        are not configured.
+                    </p>
+
+                    {% endif %}
+
+                    <div class="filter-bar business-filters">
+
+                        <input id="businessSearch"
+                               type="search"
+                               placeholder="Search records on this page"
+                               aria-label="Search current page">
+
+                        <select id="businessStatus"
+                                aria-label="Filter status">
+
+                            <option value="">All statuses</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="management-table business-table">
+
+                            <thead id="businessHead"></thead>
+
+                            <tbody id="businessRows"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="directory-summary business-pagination">
+
+                        <span id="businessCount">Loading...</span>
+
+                        <div>
+
+                            <button id="businessPrevious"
+                                    type="button"
+                                    class="outline-button">
+                                Previous
+                            </button>
+
+                            <button id="businessNext"
+                                    type="button"
+                                    class="outline-button">
+                                Next
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="section panel" id="extraPanel" hidden>
+
+                    <h2>Device identities</h2>
+
+                    <div class="table-wrapper">
+
+                        <table class="management-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Device</th>
+                                    <th>External identity</th>
+                                    <th>Employee</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="extraRows"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <dialog id="businessDialog"
+                        class="management-dialog"
+                        aria-labelledby="businessDialogTitle">
+
+                    <form id="businessForm" method="post">
+
+                        <div class="dialog-heading">
+
+                            <div>
+
+                                <p class="eyebrow">HOLLOVEST / OPERATIONS</p>
+
+                                <h2 id="businessDialogTitle">
+                                    New record
+                                </h2>
+
+                            </div>
+
+                            <button type="button"
+                                    id="businessClose"
+                                    class="close-button"
+                                    aria-label="Close">
+                                ×
+                            </button>
+
+                        </div>
+
+                        <div id="businessFields"></div>
+
+                        <p id="businessFormError"
+                           class="error-message"
+                           role="alert"
+                           hidden></p>
+
+                        <div class="dialog-actions">
+
+                            <button type="button"
+                                    class="outline-button"
+                                    id="businessCancel">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                    class="action-button"
+                                    id="businessSave">
+                                Save
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                <dialog id="tokenDialog" class="management-dialog">
+
+                    <h2>Device credential</h2>
+
+                    <p class="muted-text">
+                        Copy now. This token is shown only once.
+                        Keep it private.
+                    </p>
+
+                    <textarea id="deviceSecret"
+                              rows="4"
+                              readonly
+                              aria-label="Device credential"></textarea>
+
+                    <button type="button"
+                            id="tokenClose"
+                            class="action-button">
+                        Close
+                    </button>
+
+                </dialog>
+
+                <p id="logoutError"
+                   class="error-message"
+                   hidden></p>
+
+                <footer class="footer">
+
+                    <span>Powered by HolloConnect AI</span>
+
+                    <span>Intelligent Business Operations</span>
+
+                    <span>Integrated workspace · Development</span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

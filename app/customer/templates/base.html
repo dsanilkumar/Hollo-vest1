@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Ivory Construction - Real estate, interiors and construction.">
+
+    <title>{{ page_title }} | Hollovest</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('customer_static', path='css/style.css') }}">
+
+    <script defer
+            src="{{ url_for('customer_static', path='js/main.js') }}">
+    </script>
+    <script defer src="{{ url_for('customer_static', path='js/journey.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('customer_static', path='css/workspace.css') }}">
+    <script defer src="{{ url_for('customer_static', path='js/workspace.js') }}"></script>
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    <header class="site-header">
+
+        <a class="brand" href="/website/">
+            HOLLO<span>.</span>
+            <small>VEST</small>
+        </a>
+
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-controls="navigation"
+            aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="navigation" id="navigation">
+
+            <a href="/website/">Home</a>
+
+            <a href="/website/#services">Services</a>
+
+            <a href="/website/#intelligence">
+                Intelligence
+            </a>
+
+            <a href="/website/#about">About</a>
+            <a href="/login">Staff workspace</a>
+
+        </nav>
+
+        <a class="button button-small"
+           id="accountLink"
+           href="/website/login">
+            Sign in ↗
+        </a>
+
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="site-footer">
+
+        <div>
+            <a class="brand footer-brand"
+               href="/website/">
+                HOLLO<span>.</span><small>VEST</small>
+            </a>
+
+            <p>
+                Thoughtful spaces.
+                Meaningful possibilities.
+            </p>
+        </div>
+
+        <div>
+            <h4>Explore</h4>
+            <a href="/website/#services">Our services</a>
+            <a href="/website/#intelligence">Intelligence</a>
+            <a href="/website/#about">About Ivory</a>
+        </div>
+
+        <div>
+            <h4>Your account</h4>
+            <a href="/website/login">Sign in</a>
+            <a href="/website/register">Create account</a>
+            <a href="/website/dashboard">My workspace</a>
+        </div>
+
+        <div class="footer-bottom">
+            © Ivory Construction.
+            Powered by HolloConnect AI.
+        </div>
+
+    </footer>
+
+</body>
+</html>

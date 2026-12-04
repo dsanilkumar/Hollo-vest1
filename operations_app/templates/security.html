@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if mode == "security" %}
+            Security Activity
+        {% else %}
+            Account Settings
+        {% endif %}
+        | Hollovest
+    </title>
+
+    <link rel="stylesheet"
+          href="/static/css/dashboard.css">
+
+    <link rel="stylesheet"
+          href="/static/css/company.css">
+
+    <link rel="stylesheet"
+          href="/static/css/users.css">
+
+    <link rel="stylesheet"
+          href="/static/css/security.css">
+
+    <script src="/static/js/auth.js" defer></script>
+
+    <script src="/static/js/dashboard.js" defer></script>
+
+    <script src="/static/js/security.js" defer></script>
+
+</head>
+
+<body data-security-mode="{{ mode }}">
+
+    <div class="workspace">
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"
+             hidden>
+        </div>
+
+        {% include "components/sidebar.html" %}
+
+        <main class="main-content">
+
+            {% include "components/topbar.html" %}
+
+            <div class="content">
+
+                {% if mode == "security" %}
+
+                <section class="hero">
+
+                    <div class="hero-content">
+
+                        <p class="eyebrow gold">
+                            SECURITY INTELLIGENCE
+                        </p>
+
+                        <h2>
+                            Confidence in every
+                            connection<span>.</span>
+                        </h2>
+
+                        <p>
+                            Monitor authentication activity,
+                            administrative changes and
+                            workspace security events.
+                        </p>
+
+                        <div class="hero-status">
+
+                            <span class="status-dot"></span>
+
+                            Administrator security center
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="section">
+
+                    <div class="section-header">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                LAST SEVEN DAYS
+                            </p>
+
+                            <h2>Security overview</h2>
+
+                        </div>
+
+                        <button id="refreshSecurity"
+                                class="outline-button">
+
+                            Refresh data
+
+                        </button>
+
+                    </div>
+
+                    <div class="stats-grid security-grid">
+
+                        {% for label, key, symbol, note in [
+                            ("Successful logins",
+                             "successful_logins",
+                             "✓",
+                             "Last seven days"),
+                            ("Failed logins",
+                             "failed_logins",
+                             "!",
+                             "Last seven days"),
+                            ("Active sessions",
+                             "active_sessions",
+                             "⊙",
+                             "Currently valid sessions"),
+                            ("Audit events",
+                             "total_events",
+                             "▤",
+                             "Last seven days")
+                        ] %}
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+
+                                <span class="stat-icon">
+                                    {{ symbol }}
+                                </span>
+
+                                <small>DATABASE</small>
+
+                            </div>
+
+                            <p>{{ label }}</p>
+
+                            <h3 data-security-stat="{{ key }}">
+                                —
+                            </h3>
+
+                            <span class="stat-description">
+                                {{ note }}
+                            </span>
+
+                        </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+                <section class="section panel">
+
+                    <div class="section-header">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                AUDIT HISTORY
+                            </p>
+
+                            <h2>Security event timeline</h2>
+
+                        </div>
+
+                    </div>
+
+                    <div class="filter-bar">
+
+                        <select id="eventAction"
+                                aria-label="Event type">
+
+                            <option value="">
+                                All event types
+                            </option>
+
+                            {% for action in [
+                                "login_success",
+                                "login_failed",
+                                "user_created",
+                                "user_activated",
+                                "user_deactivated",
+                                "password_changed",
+                                "password_reset",
+                                "session_revoked",
+                                "all_sessions_revoked",
+                                "company_updated",
+                                "branch_created",
+                                "branch_updated",
+                                "department_created",
+                                "department_updated"
+                            ] %}
+
+                            <option value="{{ action }}">
+
+                                {{ action.replace("_", " ") | title }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <select id="eventOutcome"
+                                aria-label="Event outcome">
+
+                            <option value="">
+                                All outcomes
+                            </option>
+
+                            <option value="success">
+                                Successful
+                            </option>
+
+                            <option value="failed">
+                                Failed
+                            </option>
+
+                        </select>
+
+                        <select id="eventDays"
+                                aria-label="Event date range">
+
+                            <option value="1">
+                                Last 24 hours
+                            </option>
+
+                            <option value="7" selected>
+                                Last 7 days
+                            </option>
+
+                            <option value="30">
+                                Last 30 days
+                            </option>
+
+                            <option value="90">
+                                Last 90 days
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="management-table
+                                      security-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Event</th>
+
+                                    <th>Performed by</th>
+
+                                    <th>Affected account</th>
+
+                                    <th>Organization</th>
+
+                                    <th>Outcome</th>
+
+                                    <th>Date and time</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="securityRows">
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="empty-table">
+
+                                        Loading events...
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="pagination-bar">
+
+                        <span id="eventPageInfo">
+                            Loading records...
+                        </span>
+
+                        <div>
+
+                            <button id="previousEvents"
+                                    class="outline-button"
+                                    disabled>
+
+                                Previous
+
+                            </button>
+
+                            <button id="nextEvents"
+                                    class="outline-button"
+                                    disabled>
+
+                                Next
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                {% else %}
+
+                <section class="hero">
+
+                    <div class="hero-content">
+
+                        <p class="eyebrow gold">
+                            PERSONAL WORKSPACE
+                        </p>
+
+                        <h2>
+                            Your account.
+                            Your control<span>.</span>
+                        </h2>
+
+                        <p>
+                            Manage your credentials,
+                            review authenticated sessions
+                            and keep your workspace secure.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <section class="section panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                PERSONAL INFORMATION
+                            </p>
+
+                            <h2>Your profile</h2>
+
+                        </div>
+
+                        <span class="active-label">
+                            Active account
+                        </span>
+
+                    </div>
+
+                    <div id="accountProfile"
+                         class="profile-grid">
+
+                        <p>Loading profile...</p>
+
+                    </div>
+
+                </section>
+
+                <section class="section panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                PASSWORD SECURITY
+                            </p>
+
+                            <h2>Change password</h2>
+
+                        </div>
+
+                        <span class="panel-icon">⊙</span>
+
+                    </div>
+
+                    <form id="changePasswordForm"
+                          method="post"
+                          class="password-form">
+
+                        <div class="field">
+
+                            <label for="currentPassword">
+                                Current password
+                            </label>
+
+                            <div class="password-control">
+
+                                <input id="currentPassword"
+                                       type="password"
+                                       autocomplete="current-password"
+                                       maxlength="128"
+                                       required>
+
+                                <button type="button"
+                                        class="table-action"
+                                        data-security-toggle="currentPassword">
+
+                                    Show
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="newPassword">
+                                New password
+                            </label>
+
+                            <div class="password-control">
+
+                                <input id="newPassword"
+                                       type="password"
+                                       autocomplete="new-password"
+                                       minlength="12"
+                                       maxlength="128"
+                                       required>
+
+                                <button type="button"
+                                        class="table-action"
+                                        data-security-toggle="newPassword">
+
+                                    Show
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="confirmPassword">
+                                Confirm new password
+                            </label>
+
+                            <input id="confirmPassword"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   maxlength="128"
+                                   required>
+
+                        </div>
+
+                        <div class="password-warning">
+
+                            <strong>
+                                Security notice
+                            </strong>
+
+                            <p>
+                                Changing your password
+                                signs you out of every
+                                existing session.
+                                Your new password must
+                                contain at least 12 characters.
+                            </p>
+
+                        </div>
+
+                        <p id="passwordError"
+                           class="error-message"
+                           role="alert"
+                           hidden>
+                        </p>
+
+                        <button type="submit"
+                                class="action-button">
+
+                            Update password
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <section class="section panel">
+
+                    <div class="section-header">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                SESSION MANAGEMENT
+                            </p>
+
+                            <h2>Active login sessions</h2>
+
+                        </div>
+
+                        <button id="refreshSessions"
+                                class="outline-button">
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                    <p class="form-note session-note">
+
+                        Review active sessions and revoke
+                        any session you no longer need.
+                        Each session represents a login,
+                        not necessarily a separate device.
+
+                    </p>
+
+                    <div id="sessionList"
+                         class="record-list">
+
+                        <p>Loading sessions...</p>
+
+                    </div>
+
+                    <div class="danger-zone">
+
+                        <div>
+
+                            <strong>
+                                Sign out everywhere
+                            </strong>
+
+                            <p>
+                                Revoke all existing sessions,
+                                including your current session.
+                            </p>
+
+                        </div>
+
+                        <button id="revokeAllSessions"
+                                class="danger-button">
+
+                            Sign out all sessions
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                {% endif %}
+
+                <p id="securityPageError"
+                   class="error-message"
+                   role="alert"
+                   hidden>
+                </p>
+
+                <p id="logoutError"
+                   class="error-message"
+                   role="alert"
+                   hidden>
+                </p>
+
+                <p id="securityMessage"
+                   class="dashboard-message"
+                   role="status"
+                   hidden>
+                </p>
+
+                <footer class="footer">
+
+                    <span>Powered by HolloConnect AI</span>
+
+                    <span>Intelligent Business Operations</span>
+
+                    <span>Version 0.1.0</span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

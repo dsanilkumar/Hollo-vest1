@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section dashboard-section">
+  <p id="staffStatus" role="status" class="form-status">Checking staff access...</p>
+  <div id="staffContent" hidden>
+    <div class="dashboard-header"><div><p class="eyebrow">HOLLOVEST / TEAM LEADER WORKSPACE</p><h1>Customer review desk.</h1><p class="muted">Review interest signals and appointment requests. This workspace does not assign employees or initiate external contact.</p></div><button type="button" id="staffLogout" class="button button-outline">Sign out</button></div>
+    <div class="journey-summary"><div><small>Pending lead reviews</small><strong id="staffLeadCount">0</strong></div><div><small>Requested appointments</small><strong id="staffAppointmentCount">0</strong></div></div>
+    <button type="button" id="staffRefresh" class="button button-outline button-small">Refresh review queue</button>
+    <section class="journey-section"><h2>Lead review queue</h2><p class="small-note">Simulated response signals require human approval; no employee assignment occurs here.</p><div id="staffLeads"></div></section>
+    <section class="journey-section"><h2>Appointment requests</h2><p class="small-note">Confirmation acknowledges the requested time only. Verify branch availability separately.</p><div id="staffAppointments"></div></section>
+  </div>
+</section>
+{% endblock %}

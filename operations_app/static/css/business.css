@@ -1,0 +1,125 @@
+.business-hero {
+    min-height: 205px;
+}
+
+.business-selector {
+    margin: 24px 0 0;
+}
+
+.business-filters {
+    margin-top: 18px;
+}
+
+.business-table {
+    min-width: 730px;
+}
+
+.business-table td {
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+
+.business-table td:last-child {
+    min-width: 120px;
+}
+
+.business-table .table-action {
+    margin: 2px 4px 2px 0;
+}
+
+.business-pagination {
+    margin: 18px 0 0;
+    align-items: center;
+}
+
+.business-notice {
+    padding: 14px 18px;
+    border: 1px solid #bacbb9;
+    background: #e9f2e7;
+    color: #315f3a;
+    border-radius: 6px;
+    margin-top: 18px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#businessFields .field input[type=checkbox] {
+    width: auto;
+    margin-right: 10px;
+}
+
+#businessFields .skill-options {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+}
+
+#businessFields .skill-legend {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+#businessFields .field .skill-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 12px;
+    margin: 0;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 0;
+}
+
+#businessFields .skill-option:has(input:checked) {
+    background: #edf2e9;
+    border-color: #648369;
+}
+
+#businessFields .field .skill-option input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: #55725b;
+}
+
+#businessFields .skill-option:focus-within {
+    outline: 2px solid #648369;
+    outline-offset: 2px;
+}
+
+#businessFields .skill-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+@media (max-width: 420px) {
+    #businessFields .skill-options {
+        grid-template-columns: 1fr;
+    }
+}
+
+#deviceSecret {
+    width: 100%;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    padding: 10px;
+    overflow-wrap: anywhere;
+}
+
+#extraPanel h2 {
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
