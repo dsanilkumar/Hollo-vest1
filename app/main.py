@@ -188,32 +188,340 @@ def portal():
 from app.integration.reset import router as workspace_reset_router
 app.include_router(workspace_reset_router)
 
+# Secure hosted demo access with persistent browser sessions.
 
-# Hosted demonstrations require an extra browser access gate. Normal local auth remains intact.
 import os
-import base64
+import time
+import hmac
+import hashlib
 import secrets
-from fastapi.responses import PlainTextResponse
+
+from fastapi.responses import (
+    HTMLResponse,
+    RedirectResponse,
+    JSONResponse,
+    PlainTextResponse
+)
+
+DEMO_COOKIE = "hollovest_demo_session"
+DEMO_SESSION_SECONDS = 86400
+
+
+def create_demo_session(password):
+    expires = int(time.time()) + DEMO_SESSION_SECONDS
+
+    payload = f"{expires}.{secrets.token_hex(16)}"
+
+    signature = hmac.new(
+        password.encode("utf-8"),
+        f"hollovest-demo-v1:{payload}".encode("utf-8"),
+        hashlib.sha256
+    ).hexdigest()
+
+    return f"{payload}.{signature}"
+
+
+def validate_demo_session(token, password):
+    if not token or len(token) > 256:
+        return False
+
+    try:
+        expires, nonce, signature = token.split(".")
+
+        if int(expires) <= int(time.time()):
+            return False
+
+        payload = f"{expires}.{nonce}"
+
+        expected = hmac.new(
+            password.encode("utf-8"),
+            f"hollovest-demo-v1:{payload}".encode("utf-8"),
+            hashlib.sha256
+        ).hexdigest()
+
+        return hmac.compare_digest(
+            signature.encode("utf-8"),
+            expected.encode("utf-8")
+        )
+
+    except (ValueError, TypeError):
+        return False
+
+
+def demo_login_page(error=False):
+
+    error_message = (
+        '<p class="error">Incorrect username or password.</p>'
+        if error else ""
+    )
+
+    return HTMLResponse(
+        f"""
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1">
+
+            <title>Hollovest | Demo Access</title>
+
+            <style>
+                * {{
+                    box-sizing: border-box;
+                }}
+
+                body {{
+                    margin: 0;
+                    min-height: 100vh;
+                    display: grid;
+                    place-items: center;
+                    background: #f5f3ec;
+                    font-family: Arial, sans-serif;
+                    color: #17352e;
+                    padding: 20px;
+                }}
+
+                .login-card {{
+                    width: 100%;
+                    max-width: 430px;
+                    padding: 38px;
+                    background: white;
+                    border-radius: 20px;
+                    box-shadow: 0 20px 60px
+                        rgba(0, 0, 0, 0.08);
+                }}
+
+                .brand {{
+                    font-size: 30px;
+                    font-weight: 800;
+                    margin-bottom: 8px;
+                }}
+
+                .subtitle {{
+                    color: #708078;
+                    font-size: 12px;
+                    letter-spacing: 2px;
+                    margin-bottom: 35px;
+                }}
+
+                h1 {{
+                    font-size: 26px;
+                }}
+
+                p {{
+                    color: #66776d;
+                    line-height: 1.6;
+                }}
+
+                label {{
+                    display: block;
+                    font-size: 14px;
+                    font-weight: 600;
+                    margin: 18px 0 8px;
+                }}
+
+                input {{
+                    width: 100%;
+                    padding: 14px;
+                    border: 1px solid #d6dfd9;
+                    border-radius: 9px;
+                    font-size: 15px;
+                }}
+
+                button {{
+                    width: 100%;
+                    padding: 15px;
+                    margin-top: 24px;
+                    border: 0;
+                    border-radius: 9px;
+                    background: #17352e;
+                    color: white;
+                    font-size: 15px;
+                    font-weight: 600;
+                    cursor: pointer;
+                }}
+
+                .error {{
+                    background: #fff0f0;
+                    color: #b42318;
+                    padding: 12px;
+                    border-radius: 8px;
+                }}
+
+                footer {{
+                    text-align: center;
+                    color: #75847c;
+                    font-size: 12px;
+                    margin-top: 30px;
+                }}
+            </style>
+        </head>
+
+        <body>
+            <main class="login-card">
+
+                <div class="brand">Hollovest</div>
+
+                <div class="subtitle">
+                    INTELLIGENT BUSINESS OPERATIONS
+                </div>
+
+                <h1>Welcome to Hollovest.</h1>
+
+                <p>
+                    Enter your demonstration credentials to
+                    access the connected business workspace.
+                </p>
+
+                {error_message}
+
+                <form method="post" action="/demo-access">
+
+                    <label for="username">Username</label>
+
+                    <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <label for="password">Password</label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit">
+                        Enter workspace
+                    </button>
+
+                </form>
+
+                <footer>
+                    Powered by HolloConnect AI
+                </footer>
+
+            </main>
+        </body>
+        </html>
+        """,
+        status_code=401 if error else 200,
+        headers={
+            "Cache-Control": "no-store",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "no-referrer"
+        }
+    )
+
 
 @app.middleware("http")
 async def hosted_demo_gate(request: Request, call_next):
+
     password = os.getenv("HOLLO_DEMO_PASSWORD", "")
-    if os.getenv("RENDER") and not password:
-        return PlainTextResponse("Demo access is not configured", status_code=503)
-    if not password or request.url.path in {"/health", "/ready"}:
+
+    if os.getenv("RENDER") and len(password) < 20:
+        return PlainTextResponse(
+            "Demo access is not configured",
+            status_code=503
+        )
+
+    if not password:
         return await call_next(request)
-    auth = request.headers.get("authorization", "")
-    valid = False
-    try:
-        scheme, token = auth.split(" ", 1)
-        username, supplied = base64.b64decode(token, validate=True).decode().split(":", 1)
-        valid = scheme.lower() == "basic" and secrets.compare_digest(username.encode(), b"demo") and secrets.compare_digest(supplied.encode(), password.encode())
-    except (ValueError, UnicodeError):
-        pass
-    if not valid:
-        return PlainTextResponse("Private demonstration", status_code=401, headers={"WWW-Authenticate": 'Basic realm="Hollovest demo"', "Cache-Control": "no-store"})
-    # Do not pass the outer Basic credential to staff endpoints expecting Bearer.
-    request.scope["headers"] = [(k,v) for k,v in request.scope["headers"] if k.lower() != b"authorization"]
+
+    path = request.url.path
+
+    if path in {"/health", "/ready"}:
+        return await call_next(request)
+
+    if path == "/demo-access":
+
+        if request.method == "GET":
+            return demo_login_page()
+
+        if request.method != "POST":
+            return PlainTextResponse(
+                "Method not allowed",
+                status_code=405
+            )
+
+        expected_origin = (
+            os.getenv("RENDER_EXTERNAL_URL")
+            or str(request.base_url)
+        ).rstrip("/")
+
+        if request.headers.get("origin") != expected_origin:
+            return PlainTextResponse(
+                "Invalid request origin",
+                status_code=403
+            )
+
+        form = await request.form()
+
+        username = str(form.get("username", ""))
+        supplied = str(form.get("password", ""))
+
+        valid = (
+            secrets.compare_digest(
+                username.encode("utf-8"),
+                b"demo"
+            )
+            and secrets.compare_digest(
+                supplied.encode("utf-8"),
+                password.encode("utf-8")
+            )
+        )
+
+        if not valid:
+            return demo_login_page(error=True)
+
+        response = RedirectResponse(
+            url="/portal",
+            status_code=303
+        )
+
+        response.set_cookie(
+            key=DEMO_COOKIE,
+            value=create_demo_session(password),
+            max_age=DEMO_SESSION_SECONDS,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+            path="/"
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response
+
+    token = request.cookies.get(DEMO_COOKIE, "")
+
+    if not validate_demo_session(token, password):
+
+        if (
+            request.method == "GET"
+            and "text/html" in request.headers.get("accept", "")
+        ):
+            return RedirectResponse(
+                url="/demo-access",
+                status_code=303,
+                headers={"Cache-Control": "no-store"}
+            )
+
+        return JSONResponse(
+            {"detail": "Demo session required"},
+            status_code=401,
+            headers={"Cache-Control": "no-store"}
+        )
+
     response = await call_next(request)
+
     response.headers["Cache-Control"] = "no-store"
+
     return response
