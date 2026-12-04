@@ -68,7 +68,15 @@ def verify_request_origin(request: Request):
 
     origin = request.headers.get("origin")
 
-    if not allowed_origin or origin != allowed_origin:
+    allowed_origins = {allowed_origin} if allowed_origin else set()
+
+    if os.getenv("RENDER"):
+        for key in ("RENDER_EXTERNAL_URL", "HOLLO_PUBLIC_ORIGIN"):
+            value = os.getenv(key, "").strip().rstrip("/")
+            if value:
+                allowed_origins.add(value)
+
+    if not origin or origin not in allowed_origins:
 
         raise HTTPException(
             status_code=403,

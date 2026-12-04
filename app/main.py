@@ -458,17 +458,25 @@ async def hosted_demo_gate(request: Request, call_next):
                 status_code=405
             )
 
-        expected_origin = (
-              os.getenv("HOLLO_PUBLIC_ORIGIN")
-              or os.getenv("RENDER_EXTERNAL_URL")
-              or str(request.base_url)
-              ).strip().rstrip("/").lower()
+        allowed_origins = {
+            value.strip().rstrip("/").lower()
+            for value in (
+                os.getenv("HOLLO_PUBLIC_ORIGIN", ""),
+                os.getenv("RENDER_EXTERNAL_URL", "")
+            )
+            if value.strip()
+        }
+
+        if not allowed_origins and not os.getenv("RENDER"):
+            allowed_origins.add(
+                str(request.base_url).rstrip("/").lower()
+            )
 
         request_origin = (
-          request.headers.get("origin") or ""
+            request.headers.get("origin") or ""
         ).strip().rstrip("/").lower()
 
-        if request_origin != expected_origin:
+        if request_origin not in allowed_origins:
             return PlainTextResponse(
                 "Invalid request origin",
                 status_code=403

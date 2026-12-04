@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/website",
+      "destination": "https://hollovest.onrender.com/website/"
+    },
+    {
+      "source": "/website/:path*",
+      "destination": "https://hollovest.onrender.com/website/:path*"
+    },
+    {
       "source": "/:path*",
       "destination": "https://hollovest.onrender.com/:path*"
     }
