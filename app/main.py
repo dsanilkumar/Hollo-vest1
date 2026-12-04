@@ -416,7 +416,7 @@ def demo_login_page(error=False):
         headers={
             "Cache-Control": "no-store",
             "X-Frame-Options": "DENY",
-            "Referrer-Policy": "no-referrer"
+            "Referrer-Policy": "same-origin"
         }
     )
 
