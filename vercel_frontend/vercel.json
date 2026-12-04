@@ -2,14 +2,6 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/customer-static/:path*",
-      "destination": "https://hollovest.onrender.com/customer-static/:path*"
-    },
-    {
-      "source": "/static/:path*",
-      "destination": "https://hollovest.onrender.com/static/:path*"
-    },
-    {
       "source": "/website",
       "destination": "https://hollovest.onrender.com/website/"
     },
