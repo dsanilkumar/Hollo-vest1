@@ -849,3 +849,21 @@ a:focus-visible {
     }
 
 }
+
+
+body {
+    cursor: default;
+}
+
+div, span, p, h1, h2, h3, h4,
+td, th, label {
+    cursor: default;
+}
+
+a, button, select, [role="button"] {
+    cursor: pointer;
+}
+
+input, textarea, [contenteditable="true"] {
+    cursor: text;
+}
