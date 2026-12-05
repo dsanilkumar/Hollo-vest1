@@ -1,5 +1,6 @@
 """Role-scoped staff integration endpoints, using the existing operations auth."""
 from typing import Literal
+import re
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
@@ -34,8 +35,21 @@ class Decision(BaseModel):
 
 
 class Lookup(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    email: EmailStr
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=40)
+
+    @model_validator(mode="after")
+    def one_contact(self):
+        if bool(self.email) == bool(self.phone):
+            raise ValueError("Supply one email or phone number")
+        if self.phone:
+            self.phone = re.sub(r"[\s().-]", "", self.phone)
+            if re.fullmatch(r"[6-9]\d{9}", self.phone):
+                self.phone = "+91" + self.phone
+            if not re.fullmatch(r"\+[1-9]\d{7,14}", self.phone):
+                raise ValueError("Enter a valid international phone number")
+        return self
 
 
 class Arrival(BaseModel):
@@ -52,6 +66,18 @@ def customer_requests(request: Request, db: Session = Depends(get_db)):
         return no_cache(RedirectResponse("/login", status_code=303))
     svc.check_role(actor, svc.DESK)
     return no_cache(templates.TemplateResponse(request=request, name="customer_requests.html", context={
+        "user": actor, "role_name": actor.role.replace("_", " ").title(),
+        "organizations": [o for o in organizations(db, actor) if o.id == settings.organization_id],
+        "integration_enabled": bridge.active_integration()}))
+
+
+@router.get("/dashboard/customer-check-in", include_in_schema=False)
+def customer_check_in_page(request: Request, db: Session = Depends(get_db)):
+    actor = get_browser_user(request, db)
+    if not actor:
+        return no_cache(RedirectResponse("/login", status_code=303))
+    svc.check_role(actor, svc.DESK)
+    return no_cache(templates.TemplateResponse(request=request, name="customer_check_in.html", context={
         "user": actor, "role_name": actor.role.replace("_", " ").title(),
         "organizations": [o for o in organizations(db, actor) if o.id == settings.organization_id],
         "integration_enabled": bridge.active_integration()}))
@@ -74,7 +100,7 @@ def resolve_appointment(org: UUID, request_id: UUID, data: Decision,
 
 @router.post(API + "/customer-lookup")
 def customer_lookup(org: UUID, data: Lookup, actor: User = Depends(actor_for), db: Session = Depends(get_db)):
-    result = bridge.lookup_customer(db, actor, org, str(data.email))
+    result = bridge.lookup_customer(db, actor, org, str(data.email) if data.email else None, phone=data.phone)
     if result is None or (actor.role not in svc.ADMIN and not result["enquiries"]):
         raise HTTPException(404, "No active customer enquiries found in your scope")
     return response(result)

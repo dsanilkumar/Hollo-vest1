@@ -48,7 +48,7 @@
 
     <nav class="navigation"
          aria-label="Workspace navigation">
-        <a href="/portal" class="nav-item"><span class="nav-icon">↔</span><span>Switch workspace</span></a>
+
 
         {% for group in get_navigation(
             user.role,
@@ -114,9 +114,6 @@
 
     </nav>
 
-    {% if user.role in ('company_admin', 'super_admin') %}
-    <div id="adminResetPanel" hidden style="padding:8px 12px"><button id="adminResetButton" type="button" class="outline-button" style="width:100%;font-size:12px">Reset customer activity</button><small id="adminResetStatus" role="status" style="display:block;color:inherit;margin-top:6px"></small></div>
-    {% endif %}
     <div class="sidebar-footer">
 
         <span class="status-dot"></span>

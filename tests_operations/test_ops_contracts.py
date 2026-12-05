@@ -180,11 +180,11 @@ def test_employee_availability():
 def test_organization_schema():
 
     organization = OrganizationCreate(
-        name="Ivory Construction",
-        slug="ivory-construction"
+        name="Hollovest",
+        slug="hollovest"
     )
 
-    assert organization.slug == "ivory-construction"
+    assert organization.slug == "hollovest"
 
 
 def test_invalid_organization_slug():
@@ -192,8 +192,8 @@ def test_invalid_organization_slug():
     with pytest.raises(ValidationError):
 
         OrganizationCreate(
-            name="Ivory Construction",
-            slug="Ivory Construction"
+            name="Hollovest",
+            slug="Hollovest"
         )
 
 

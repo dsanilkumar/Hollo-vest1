@@ -149,50 +149,52 @@ def run_worker(
 
                     raise
 
-            try:
-                with SessionLocal() as db:
-                    follow_up_processed = process_one_follow_up(db)
-                if follow_up_processed:
-                    logger.info("Follow-up schedule processed")
-            except Exception as error:
-                logger.error("Follow-up processing error: %s", type(error).__name__)
-                if once:
-                    raise
+            # Legacy auto-delivery is deliberately disabled in staff approval mode.
+            if not settings.staff_approval_required:
+                try:
+                    with SessionLocal() as db:
+                        follow_up_processed = process_one_follow_up(db)
+                    if follow_up_processed:
+                        logger.info("Follow-up schedule processed")
+                except Exception as error:
+                    logger.error("Follow-up processing error: %s", type(error).__name__)
+                    if once:
+                        raise
 
-            try:
-                with SessionLocal() as db:
-                    voice_processed = process_one_voice_dispatch(db)
-                if voice_processed:
-                    logger.info("Voice simulation record processed")
-            except Exception as error:
-                logger.error("Voice processing error: %s", type(error).__name__)
-                if once:
-                    raise
+                try:
+                    with SessionLocal() as db:
+                        voice_processed = process_one_voice_dispatch(db)
+                    if voice_processed:
+                        logger.info("Voice simulation record processed")
+                except Exception as error:
+                    logger.error("Voice processing error: %s", type(error).__name__)
+                    if once:
+                        raise
 
-            try:
+                try:
 
-                with SessionLocal() as db:
+                    with SessionLocal() as db:
 
-                    dispatch_processed = (
-                        process_one_dispatch(db)
+                        dispatch_processed = (
+                            process_one_dispatch(db)
+                        )
+
+                    if dispatch_processed:
+
+                        logger.info(
+                            "WhatsApp simulation record processed"
+                        )
+
+                except Exception as error:
+
+                    logger.error(
+                        "Communication processing error: %s",
+                        type(error).__name__
                     )
 
-                if dispatch_processed:
+                    if once:
 
-                    logger.info(
-                        "WhatsApp simulation record processed"
-                    )
-
-            except Exception as error:
-
-                logger.error(
-                    "Communication processing error: %s",
-                    type(error).__name__
-                )
-
-                if once:
-
-                    raise
+                        raise
 
             if settings.integration_enabled:
                 try:

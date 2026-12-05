@@ -1,6 +1,6 @@
-"""Optional fresh-hosted-demo administrator; never changes an existing account."""
+"""Validate the existing staff administrator or initialize one for a fresh host."""
 import os
-from sqlalchemy import select
+from sqlalchemy import select, or_, and_
 from app.core.config import settings
 from operations_app.core.database import SessionLocal
 from operations_app.auth.models import User
@@ -10,22 +10,24 @@ from operations_app.auth.services import create_user
 
 
 def main():
-    email, password = os.getenv('DEMO_ADMIN_EMAIL'), os.getenv('DEMO_ADMIN_PASSWORD')
-    if not email and not password:
-        return
-    if not email or not password or not os.getenv('HOLLO_DEMO_PASSWORD') or not settings.hosted_database_url.get_secret_value():
-        raise SystemExit('Both demo administrator variables and hosted demo access configuration are required.')
+    if not settings.hosted_database_url.get_secret_value():
+        raise SystemExit('Hosted staff initialization requires DATABASE_URL.')
+    email = os.getenv('STAFF_ADMIN_EMAIL') or os.getenv('DEMO_ADMIN_EMAIL')
+    password = os.getenv('STAFF_ADMIN_PASSWORD') or os.getenv('DEMO_ADMIN_PASSWORD')
     try:
         with SessionLocal() as db:
-            existing = db.scalar(select(User.id).where(User.organization_id == settings.organization_id, User.role == 'company_admin').limit(1))
+            existing = db.scalar(select(User.id).where(User.is_active.is_(True), or_(
+                User.role == 'super_admin', and_(User.role == 'company_admin', User.organization_id == settings.organization_id))).limit(1))
             if existing:
-                print('An existing company administrator is preserved; bootstrap skipped.')
+                print('Existing active administrator preserved.')
                 return
+            if not email or not password:
+                raise SystemExit('No active administrator. Configure STAFF_ADMIN_EMAIL and STAFF_ADMIN_PASSWORD for initial setup only.')
             create_user(db, UserCreate(full_name='Hollovest Administrator', email=email, password=password,
                 role=UserRole.COMPANY_ADMIN, organization_id=settings.organization_id))
-        print('Initial demo administrator created. Remove the bootstrap password from Render settings.')
+        print('Initial staff administrator created. Remove bootstrap credentials from host settings.')
     except Exception:
-        raise SystemExit('Demo administrator initialization failed. Verify the email and password without sharing credentials.') from None
+        raise SystemExit('Staff administrator initialization failed. Check account and database configuration without sharing secrets.') from None
 
 if __name__ == '__main__':
     main()

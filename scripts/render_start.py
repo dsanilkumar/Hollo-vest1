@@ -1,4 +1,4 @@
-"""Single-instance protected demo: migrate, supervise worker and ASGI server."""
+"""Single-instance staff workspace: migrate, supervise worker and ASGI server."""
 import os
 import signal
 import subprocess
@@ -8,19 +8,24 @@ import time
 
 def main():
     env = os.environ.copy()
-    if not env.get('DATABASE_URL') or len(env.get('HOLLO_DEMO_PASSWORD', '')) < 20:
-        raise SystemExit('Set DATABASE_URL and a strong HOLLO_DEMO_PASSWORD (20+ characters).')
+    if not env.get('DATABASE_URL'):
+        raise SystemExit('Set DATABASE_URL to the existing PostgreSQL instance.')
     if not env.get('RENDER_EXTERNAL_URL', '').startswith('https://'):
         raise SystemExit('Set RENDER_EXTERNAL_URL to the HTTPS demo origin.')
-    env.update(APP_ENV='development', COOKIE_SECURE='true', WHATSAPP_PROVIDER='simulation',
-               WHATSAPP_WEBHOOK_ENABLED='false', VOICE_PROVIDER='simulation',
+    env.update(APP_ENV='development', COOKIE_SECURE='true', STAFF_APPROVAL_REQUIRED='true',
+               FOLLOW_UP_ENABLED='false', WHATSAPP_AUTO_PREPARE='false', WHATSAPP_PROVIDER='disabled',
+               WHATSAPP_WEBHOOK_ENABLED='false', VOICE_PROVIDER='disabled',
                IVORY_BROWSER_ORIGIN=env.get(
                    'HOLLO_PUBLIC_ORIGIN',
                    env['RENDER_EXTERNAL_URL']
                 ).rstrip('/'),
                 INTEGRATION_ENABLED='true')
-    subprocess.run([sys.executable, '-m', 'scripts.setup_database', '--hosted-demo'], env=env, check=True)
+    subprocess.run([sys.executable, '-m', 'scripts.setup_database', '--hosted'], env=env, check=True)
     subprocess.run([sys.executable, '-m', 'scripts.bootstrap_demo_admin'], env=env, check=True)
+    env.pop('HOLLO_DEMO_PASSWORD', None)
+    env.pop('HOLLO_LEGACY_TEST_ROUTES', None)
+    env.pop('STAFF_ADMIN_PASSWORD', None)
+    env.pop('STAFF_ADMIN_EMAIL', None)
     env.pop('DEMO_ADMIN_PASSWORD', None)
     env.pop('DEMO_ADMIN_EMAIL', None)
     children = []

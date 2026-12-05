@@ -97,11 +97,15 @@ def world(monkeypatch):
             with Session(ca) as cleanup:
                 customer_ids = select(Customer.id).where(Customer.organization_id == org)
                 from app.journey.models import VoiceSession, VoiceTurn, FollowUpPlan, FollowUpStep
-                from app.communications.models import CommunicationDispatch
-                from app.customer.models import Consent
+                from app.communications.models import CommunicationDispatch, IncomingCommunication
+                from app.customer.models import Consent, Conversation, Message
+                from app.automation.models import AutomationJob
                 cleanup.execute(delete(VoiceTurn).where(VoiceTurn.session_id.in_(select(VoiceSession.id).where(VoiceSession.customer_id.in_(customer_ids)))))
                 cleanup.execute(delete(FollowUpStep).where(FollowUpStep.plan_id.in_(select(FollowUpPlan.id).where(FollowUpPlan.customer_id.in_(customer_ids)))))
-                for table in (VoiceSession.__table__, FollowUpPlan.__table__, CommunicationDispatch.__table__, Consent.__table__, AppointmentRequest.__table__, LeadReview.__table__, Enquiry.__table__):
+                cleanup.execute(delete(Message).where(Message.conversation_id.in_(select(Conversation.id).where(Conversation.customer_id.in_(customer_ids)))))
+                cleanup.execute(delete(Conversation).where(Conversation.customer_id.in_(customer_ids)))
+                cleanup.execute(delete(AutomationJob).where(AutomationJob.organization_id == org))
+                for table in (VoiceSession.__table__, FollowUpPlan.__table__, IncomingCommunication.__table__, CommunicationDispatch.__table__, Consent.__table__, AppointmentRequest.__table__, LeadReview.__table__, Enquiry.__table__):
                     cleanup.execute(delete(table).where(table.c.customer_id.in_(customer_ids)))
                 cleanup.execute(delete(Customer).where(Customer.organization_id == org))
                 cleanup.commit()
@@ -130,7 +134,8 @@ def add_request(w):
 def test_combined_routes_and_branding():
     client=TestClient(app)
     assert client.get('/').json()['application']=='Hollovest'
-    for url in ['/portal','/website/','/website/login','/login']:
+    assert client.get('/portal', follow_redirects=False).headers['location'] == '/login'
+    for url in ['/website/','/website/login','/login']:
         resp=client.get(url)
         assert resp.status_code==200
         assert 'Hollovest' in resp.text
@@ -319,6 +324,7 @@ def test_three_day_preview_and_session_reuse(world, monkeypatch):
     monkeypatch.setattr(settings,'voice_provider','simulation')
     monkeypatch.setattr(settings,'whatsapp_provider','simulation')
     monkeypatch.setattr(settings,'follow_up_enabled',True)
+    monkeypatch.setattr(settings,'staff_approval_required',False)
     record_communication_preference(w.a,w.customer.id,'phone',True)
     record_communication_preference(w.a,w.customer.id,'whatsapp',True)
     w.a.commit()

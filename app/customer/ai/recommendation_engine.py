@@ -204,7 +204,7 @@ def generate_recommendation(
         "",
 
         "Thank you for sharing your requirements "
-        "with Ivory Construction.",
+        "with Hollovest.",
 
         "",
 

@@ -146,15 +146,10 @@ def process_enquiry(
         enquiry_id=enquiry.id
     )
 
-    prepare_automatic_communication(
-        db=db,
-        customer=customer,
-        enquiry_id=enquiry.id
-    )
-
-    from app.journey.services import enroll_follow_up
-
-    enroll_follow_up(db, customer, enquiry.id)
+    if not settings.staff_approval_required:
+        prepare_automatic_communication(db=db, customer=customer, enquiry_id=enquiry.id)
+        from app.journey.services import enroll_follow_up
+        enroll_follow_up(db, customer, enquiry.id)
     db.commit()
 
     return "completed"

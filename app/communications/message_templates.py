@@ -26,7 +26,7 @@ def build_whatsapp_acknowledgement(
 
         "Thank you for submitting your enquiry "
 
-        "to Ivory Construction.",
+        "to Hollovest.",
 
         "",
 
@@ -52,7 +52,7 @@ def build_whatsapp_acknowledgement(
 
         "Regards,",
 
-        "Ivory Construction"
+        "Hollovest"
 
     ]
 

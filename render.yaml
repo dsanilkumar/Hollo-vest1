@@ -13,8 +13,12 @@ services:
         fromDatabase:
           name: hollovest-db
           property: connectionString
-      - key: HOLLO_DEMO_PASSWORD
-        generateValue: true
+      - key: STAFF_APPROVAL_REQUIRED
+        value: 'true'
+      - key: STAFF_ADMIN_EMAIL
+        sync: false
+      - key: STAFF_ADMIN_PASSWORD
+        sync: false
       - key: AI_PROVIDER
         value: local
       - key: VOICE_AI_PROVIDER
@@ -26,7 +30,7 @@ services:
       - key: ORGANIZATION_ID
         value: 8e931d8d-a71c-4d0a-9a24-31ac3c703001
       - key: FOLLOW_UP_ENABLED
-        value: 'true'
+        value: 'false'
 databases:
   - name: hollovest-db
     plan: free

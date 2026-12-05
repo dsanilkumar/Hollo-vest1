@@ -29,8 +29,8 @@
     async function load(){
         setStatus('Loading customer requests…');
         options=await api(`/api/v1/business/organizations/${encodeURIComponent(org.value)}/options`);
-        const {records}=await api(base()+'/appointments');
-        const root=byId('customerRequests');root.replaceChildren();
+        const root=byId('customerRequests');if(!root){setStatus('Ready for customer lookup.');return;}
+        const {records}=await api(base()+'/appointments');root.replaceChildren();
         if(!records.length)root.append(el('p','No appointment requests in your scope.'));
         for(const r of records){
             const card=el('article','','integration-card');
@@ -43,38 +43,18 @@
                 const note=el('textarea');note.maxLength=1000;const nl=el('label','Decision note');nl.append(note);form.append(nl);
                 const actions=el('div','','integration-actions');const approve=button('Confirm and schedule'),decline=button('Decline request','outline-button');
                 const decide=decision=>guarded(async()=>{if(!branch.value||decision==='confirmed'&&!employee.value)throw new Error('Choose the branch and an employee for confirmation.');await api(base()+`/appointments/${r.id}/decision`,'POST',{decision,branch_id:branch.value,employee_id:employee.value||null,duration_minutes:Number(duration.value),note:note.value});await load();setStatus('Appointment '+decision+'.');});
-                approve.addEventListener('click',()=>decide('confirmed'));decline.addEventListener('click',()=>decide('declined'));actions.append(approve,decline);form.append(actions);form.addEventListener('submit',e=>e.preventDefault());card.append(form);
+                approve.addEventListener('click',()=>decide('confirmed'));decline.addEventListener('click',()=>decide('declined'));actions.append(approve,decline);form.append(actions);form.addEventListener('submit',e=>e.preventDefault());const detail=el('details');detail.append(el('summary','Review and decide'),form);card.append(detail);
             }
             root.append(card);
         }
         setStatus('Loaded '+records.length+' appointment requests.');
     }
-    byId('refreshRequests').addEventListener('click',()=>guarded(load));
-    org.addEventListener('change',()=>guarded(async()=>{byId('customerLookup').replaceChildren();await load();}));
-    byId('lookupCustomer').addEventListener('submit',e=>{e.preventDefault();guarded(async()=>{
-        const email=byId('customerEmail').value.trim();const result=await api(base()+'/customer-lookup','POST',{email});const root=byId('customerLookup');root.replaceChildren();root.append(el('h3',result.full_name));
+    byId('refreshRequests')?.addEventListener('click',()=>guarded(load));
+    org.addEventListener('change',()=>guarded(async()=>{byId('customerLookup')?.replaceChildren();await load();}));
+    byId('lookupCustomer')?.addEventListener('submit',e=>{e.preventDefault();guarded(async()=>{
+        const contact=byId('customerEmail').value.trim();const result=await api(base()+'/customer-lookup','POST',contact.includes('@')?{email:contact}:{phone:contact});const root=byId('customerLookup');root.replaceChildren();root.append(el('h3',result.full_name));
         const form=el('form','','integration-form');const enquiry=selectField(form,'Existing enquiry',result.enquiries.map(q=>({id:q.id,name:(q.service_type||'Service')+' — '+q.requirement_text.slice(0,130)})));const branch=selectField(form,'Arrival branch',options.branches);const check=button('Confirm arrival and match employee');
         check.addEventListener('click',()=>guarded(async()=>{if(!enquiry.value||!branch.value)throw new Error('Select an enquiry and branch.');const result2=await api(base()+'/check-in','POST',{customer_id:result.id,enquiry_id:enquiry.value,branch_id:branch.value});setStatus(result2.assignment_id?'Customer checked in and assigned.':'Customer checked in; waiting for an eligible employee.');root.replaceChildren(el('p','See Reception and Assignments for the recorded visit.'));}));form.append(check);form.addEventListener('submit',e=>e.preventDefault());root.append(form);
     });});
-    if (byId('loadPreview')) {
-        const select = byId('previewPlan'), status = byId('previewStatus');
-        async function loadPlans() {
-            const result = await api(base()+'/follow-up-preview');
-            select.replaceChildren(new Option('Select test enquiry',''));
-            for (const p of result.records) {
-                const option = new Option(`${p.reference} · Day ${p.next_day} · ${p.status}`, p.enquiry_id);
-                option.dataset.day = p.next_day; select.add(option);
-            }
-            status.textContent = `${result.records.length} active test follow-ups`;
-        }
-        byId('loadPreview').addEventListener('click', () => guarded(loadPlans));
-        byId('advancePreview').addEventListener('click', () => guarded(async () => {
-            if (!select.value) throw new Error('Choose a test enquiry first.');
-            if (!window.confirm('Advance this development simulation only?')) return;
-            const result = await api(base()+'/follow-up-preview','POST',{enquiry_id:select.value,day:Number(select.selectedOptions[0].dataset.day),confirmation:'SIMULATE'});
-            await loadPlans(); status.textContent = `Day ${result.day}: ${result.status}. ${result.message}`;
-        }));
-        org.addEventListener('change', () => {select.replaceChildren(); status.textContent='Reload active follow-ups.';});
-    }
     guarded(load);
 })();

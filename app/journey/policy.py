@@ -57,4 +57,4 @@ def follow_up_message(day: int) -> str:
         2: 'We are checking whether you need further information about your enquiry. Would you like to speak with our team?',
         3: 'This is our final scheduled follow-up for your enquiry. If you are interested, please request a consultation in your workspace.',
     }
-    return 'SIMULATION ONLY — NOT SENT TO WHATSAPP\n\nIvory Construction\n\n' + messages[day] + '\n\nReply STOP to withdraw WhatsApp permission.'
+    return 'SIMULATION ONLY — NOT SENT TO WHATSAPP\n\nHollovest\n\n' + messages[day] + '\n\nReply STOP to withdraw WhatsApp permission.'

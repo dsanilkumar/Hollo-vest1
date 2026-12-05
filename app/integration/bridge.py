@@ -8,7 +8,7 @@ from datetime import timedelta, timezone
 from uuid import uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import MetaData, select, update, insert, and_
+from sqlalchemy import MetaData, select, update, insert, and_, func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -297,12 +297,16 @@ def write_appointment_status(db, row):
             Q.c.status == "confirmed").values(status="cancelled", decision_note="Cancelled by operations staff", decided_at=utc_now()))
 
 
-def lookup_customer(db, actor, org, email):
+def lookup_customer(db, actor, org, email=None, *, phone=None):
     scoped_org(org); svc.check_role(actor, svc.DESK); svc.organization(db, actor, org)
-    customer = db.execute(select(C.c.id, C.c.full_name).where(C.c.organization_id == org,
-        C.c.is_active.is_(True), C.c.email == email.casefold().strip())).mappings().first()
-    if not customer:
+    criterion = C.c.phone == phone if phone else func.lower(C.c.email) == (email or '').casefold().strip()
+    matches = db.execute(select(C.c.id, C.c.full_name).where(C.c.organization_id == org,
+        C.c.is_active.is_(True), criterion).limit(2)).mappings().all()
+    if not matches:
         return None
+    if len(matches) > 1:
+        raise HTTPException(409, 'Multiple contacts share this email. Search by exact phone instead.')
+    customer = matches[0]
     rows = db.execute(select(E.c.id, E.c.service_type, E.c.requirement_text, E.c.status, E.c.city)
         .where(E.c.customer_id == customer["id"], E.c.status.not_in(["closed", "converted"]))
         .order_by(E.c.created_at.desc()).limit(30)).mappings().all()
@@ -367,7 +371,7 @@ def customer_operations_view(db, customer, enquiry_id):
 
 
 def retry_approved_assignments(db, limit=20):
-    """Retry approved simulated leads only under a still-authorized prior approval."""
+    """Retry approved leads only under a still-authorized prior approval."""
     if not active_integration() or not settings.auto_retry_assignments:
         return 0
     org = settings.organization_id
@@ -391,10 +395,10 @@ def retry_approved_assignments(db, limit=20):
             review = db.execute(select(R).where(R.c.id == lead.customer_review_id, R.c.organization_id == org,
                 R.c.customer_id == customer_id, R.c.enquiry_id == lead.enquiry_id)).mappings().first()
             enquiry = get_enquiry_row(db, customer, lead.enquiry_id)
-            if not review or review['status'] != 'approved' or not review['is_simulated'] or not enquiry or enquiry['status'] in {'closed','converted','assigned'}:
+            if not review or review['status'] != 'approved' or (not review['is_simulated'] and not review['source'].startswith('staff_verified_')) or not enquiry or enquiry['status'] in {'closed','converted','assigned'}:
                 db.rollback(); continue
             # Never revive withdrawn/negative interest or opt-out in a subsequent retry.
-            stopped = db.scalar(select(F.c.id).where(F.c.enquiry_id == lead.enquiry_id, F.c.status == 'stopped'))
+            stopped = db.scalar(select(F.c.id).where(F.c.enquiry_id == lead.enquiry_id, F.c.status == 'stopped', F.c.reason != 'staff_approval_mode'))
             negative = db.scalar(select(INCOMING.c.id).where(INCOMING.c.customer_id == customer_id,
                 INCOMING.c.classification.in_(['opt_out','not_interested']),
                 ((INCOMING.c.enquiry_id == lead.enquiry_id) | (INCOMING.c.classification == 'opt_out')),
@@ -403,7 +407,7 @@ def retry_approved_assignments(db, limit=20):
                 VOICE.c.outcome.in_(['opt_out','not_interested']),
                 ((VOICE.c.enquiry_id == lead.enquiry_id) | (VOICE.c.outcome == 'opt_out')),
                 VOICE.c.ended_at >= review['created_at']).limit(1))
-            channel = 'phone' if review['source'] == 'voice_simulation' else 'whatsapp'
+            channel = review['source'].removeprefix('staff_verified_') if review['source'].startswith('staff_verified_') else ('phone' if review['source'] == 'voice_simulation' else 'whatsapp')
             consent = db.scalar(select(CONS.c.status).where(CONS.c.customer_id == customer_id,
                 CONS.c.channel == channel, CONS.c.purpose == 'enquiry_follow_up').order_by(CONS.c.recorded_at.desc(), CONS.c.id.desc()).limit(1))
             actor = db.get(StaffUser, lead.decided_by) if lead.decided_by else None

@@ -126,10 +126,16 @@ NAVIGATION_ITEMS = [
 
 
 NAVIGATION_ITEMS.insert(5, {"label":"Biometric devices","symbol":"⊙","path":"/dashboard/biometric","group":"MAIN WORKSPACE","roles":ADMIN_ROLES,"enabled":True})
-NAVIGATION_ITEMS.append({"label":"Customer requests","symbol":"↗","path":"/dashboard/customer-requests","group":"MAIN WORKSPACE","roles":LEADERSHIP_ROLES | {"receptionist"},"enabled":True})
+NAVIGATION_ITEMS.insert(2, {"label":"Customers","symbol":"◎","path":"/dashboard/customers","group":"MAIN WORKSPACE","roles":ADMIN_ROLES,"enabled":True})
+NAVIGATION_ITEMS.insert(3, {"label":"AI Follow-up","symbol":"✉","path":"/dashboard/ai-follow-up","group":"MAIN WORKSPACE","roles":ADMIN_ROLES,"enabled":True})
+NAVIGATION_ITEMS.append({"label":"Customer check-in","symbol":"↳","path":"/dashboard/customer-check-in","group":"MAIN WORKSPACE","roles":LEADERSHIP_ROLES | {"receptionist"},"enabled":True})
+NAVIGATION_ITEMS.insert(3, {"label":"Customer requests","symbol":"↗","path":"/dashboard/customer-requests","group":"MAIN WORKSPACE","roles":LEADERSHIP_ROLES | {"receptionist"},"enabled":True})
 NAVIGATION_ITEMS.append({"label":"Notifications","symbol":"✉","path":"/dashboard/notifications","group":"PERSONAL","roles":ALL_ROLES,"enabled":True})
 
 PAGE_TITLES = {
+    "/dashboard/customers":"Customer directory",
+    "/dashboard/ai-follow-up":"AI Follow-up",
+    "/dashboard/customer-check-in":"Customer check-in",
     "/dashboard/customer-requests":"Customer requests",
     "/dashboard/biometric":"Biometric integration",
     "/dashboard/notifications":"Notifications",

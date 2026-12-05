@@ -10,7 +10,7 @@ from app.communications.delivery import process_one_dispatch
 
 
 def preview_enabled():
-    return (settings.app_env == 'development' and settings.follow_up_enabled
+    return (not settings.staff_approval_required and settings.app_env == 'development' and settings.follow_up_enabled
             and settings.whatsapp_provider in {'simulation', 'disabled'}
             and not settings.whatsapp_webhook_enabled)
 

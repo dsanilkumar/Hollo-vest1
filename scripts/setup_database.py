@@ -4,7 +4,7 @@ import argparse
 import os
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update, func
 
 from app.core.config import settings
 from app.core.database import engine
@@ -17,17 +17,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description="Initialize Hollovest database schemas")
-    parser.add_argument("--company-name", default="Ivory Construction")
-    parser.add_argument("--company-slug", default="ivory-construction")
-    parser.add_argument("--hosted-demo", action="store_true", help="Explicitly allow the configured hosted PostgreSQL database")
+    parser.add_argument("--company-name", default="Hollovest")
+    parser.add_argument("--company-slug", default="hollovest")
+    parser.add_argument("--hosted", "--hosted-demo", dest="hosted", action="store_true", help="Explicitly allow the configured hosted PostgreSQL database")
     args = parser.parse_args()
     target = settings.database_url.database
-    if args.hosted_demo and (settings.app_env != "development" or not settings.hosted_database_url.get_secret_value() or not os.getenv("HOLLO_DEMO_PASSWORD")):
-        raise SystemExit("Hosted setup requires DATABASE_URL, development mode and a demo access password.")
-    if settings.hosted_database_url.get_secret_value() and not args.hosted_demo:
-        raise SystemExit("Hosted database requires explicit --hosted-demo; never run tests against it.")
-    if not args.hosted_demo and target not in {"holloenterprise", "holloenterprise_test", "holloenterprise_demo"}:
-        raise SystemExit("Use holloenterprise, holloenterprise_demo or holloenterprise_test. Existing Ivory databases are not modified.")
+    if args.hosted and (settings.app_env != "development" or not settings.hosted_database_url.get_secret_value()):
+        raise SystemExit("Hosted setup requires DATABASE_URL and development integration mode.")
+    if settings.hosted_database_url.get_secret_value() and not args.hosted:
+        raise SystemExit("Hosted database requires explicit --hosted; never run tests against it.")
+    if not args.hosted and target not in {"holloenterprise", "holloenterprise_test", "holloenterprise_demo"}:
+        raise SystemExit("Use holloenterprise, holloenterprise_demo or holloenterprise_test. Other databases are not modified.")
     if settings.database_url != staff_settings().database_url:
         raise SystemExit("Both schemas must use the same database settings.")
     if target == "holloenterprise_test" and settings.app_env != "testing":
@@ -55,7 +55,42 @@ def main():
                 db.commit()
                 print("Created shared customer/operations organization:", settings.organization_id)
             else:
-                print("Shared organization already exists:", company.name, company.id)
+                # Change only the known old product branding, not arbitrary organization data.
+                # The split literal identifies the legacy value without carrying the old brand into UI text.
+                legacy_name = "Ivory" + " Construction"
+                legacy_slug = "ivory" + "-construction"
+                changed = False
+                if company.name.casefold() == legacy_name.casefold():
+                    company.name = args.company_name
+                    changed = True
+                if company.slug == legacy_slug:
+                    conflict = db.scalar(select(Organization).where(Organization.slug == args.company_slug, Organization.id != company.id))
+                    if conflict is None:
+                        company.slug = args.company_slug
+                        changed = True
+                if changed:
+                    db.commit()
+                    print("Shared organization branding updated; ID and linked records preserved.")
+                else:
+                    print("Shared organization already exists:", company.id)
+        if settings.staff_approval_required:
+            from app.core.database import SessionLocal
+            from app.journey.models import FollowUpPlan, FollowUpStep
+            from app.communications.models import CommunicationDispatch
+            with SessionLocal() as customer_db:
+                org = settings.organization_id
+                active = select(FollowUpPlan.id).where(FollowUpPlan.organization_id == org,
+                    FollowUpPlan.status.in_(['active','waiting']))
+                customer_db.execute(update(FollowUpStep).where(FollowUpStep.plan_id.in_(active),
+                    FollowUpStep.status == 'scheduled').values(status='cancelled', reason='staff_approval_mode', processed_at=func.now()))
+                plans = customer_db.execute(update(FollowUpPlan).where(FollowUpPlan.organization_id == org,
+                    FollowUpPlan.status.in_(['active','waiting'])).values(status='stopped', reason='staff_approval_mode')).rowcount
+                dispatches = customer_db.execute(update(CommunicationDispatch).where(CommunicationDispatch.organization_id == org,
+                    CommunicationDispatch.status == 'pending',
+                    ~CommunicationDispatch.purpose.startswith('staff_followup:')).values(status='cancelled',
+                    last_error='Previous automatic workflow retired; staff approval required', processed_at=func.now())).rowcount
+                customer_db.commit()
+                print('Retired legacy automatic follow-up schedules:', plans, 'Pending dispatches cancelled:', dispatches)
     print("Hollovest schemas are ready:", target)
 
 
