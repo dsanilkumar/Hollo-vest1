@@ -1,3 +1,3 @@
-full_name,phone,email,preferred_language,service_type,requirement_text
-Example Client,+919000000001,example.client@example.com,en,real_estate,Looking for a residential plot in Bengaluru with a budget of 80 lakh.
-Example Contact,+919000000002,example.contact@example.com,en,,
+full_name,phone,email,preferred_language,service_type,requirement_text,city,address,notes,permitted_channels,permission_evidence
+Aarav Mehta,+12025550101,qa.customer01@example.com,en,real_estate,"I want to purchase a residential plot in Whitefield, Bengaluru, with at least 1500 sqft and a maximum budget of 90 lakh.",Bengaluru,"Whitefield, Bengaluru",Fictional demo customer. Do not contact.,,
+Dev Shah,+12025550105,qa.customer05@example.com,en,construction,"I own a plot in Madhapur, Hyderabad and need residential construction of 2400 sqft within 85 lakh. I want two floors.",Hyderabad,"Madhapur, Hyderabad",Fictional demo customer. Do not contact.,,

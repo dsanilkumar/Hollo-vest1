@@ -13,16 +13,32 @@ def email_configured():
     return bool(os.getenv('RESEND_API_KEY') and os.getenv('FOLLOWUP_FROM_EMAIL'))
 
 
-def generate_draft(service, city, channel):
-    """Send only service/city context to the optional AI, not contact details."""
+def generate_draft(service, city, channel, *, context=None):
+    """Send only structured service context to the optional AI, not contact details."""
     label = (service or 'service').replace('_', ' ')
-    # Only allow simple city strings; do not forward free-form customer notes.
+
     city = city if city and re.fullmatch(r'[\w .-]{1,80}', city) else ''
     location = f' in {city}' if city else ''
     fallback = (f'Hello, this is the Hollovest team. We are following up on your {label} '
                 f'request{location}. Are you still interested, or have your requirements changed? '
                 'Please let us know if you would like to speak with a specialist. '
                 'If you prefer not to receive further updates, please tell us.')
+
+    from app.customer.ai.service_guidance import service_questions
+    facts = []
+    for key, label_text in (("budget_max", "maximum budget (INR)"), ("area_sqft", "area (sq ft)"), ("timeline_days", "timeline (days)")):
+        value = (context or {}).get(key)
+        if value is not None and re.fullmatch(r"\d+(?:\.\d+)?", str(value)):
+            facts.append(f"{label_text}: {value}")
+    for key, label_text in (('location', 'locality'), ('property_type', 'property type'), ('intent', 'intent')):
+        value = (context or {}).get(key)
+        if value and re.fullmatch(r'[\w .-]{1,100}', str(value)):
+            facts.append(f'{label_text}: {value}')
+    questions = service_questions(service)
+    if facts:
+        fallback = fallback.replace("Are you still interested", "Our recorded requirements include " + "; ".join(facts) + ". Are you still interested")
+    if questions:
+        fallback += " " + questions[0]
     if settings.ai_provider != 'groq' or not settings.groq_api_key.get_secret_value():
         return fallback, 'local'
     try:
@@ -31,15 +47,26 @@ def generate_draft(service, city, channel):
                 headers={'Authorization': f'Bearer {settings.groq_api_key.get_secret_value()}'},
                 json={'model': settings.groq_model, 'messages': [
                     {'role': 'system', 'content': 'Draft a short professional Hollovest customer follow-up. '
-                    'Use only the supplied service and city. No invented inventory, prices, bookings, discounts or promises. '
+                    'Use only supplied service, city and structured requirement facts. Ask one relevant service-specific question; do not imply confirmed inventory or a quotation. No invented inventory, prices, bookings, discounts or promises. '
                     'Ask about current interest and provide a way to decline further contact. Return only message text.'},
-                    {'role': 'user', 'content': f'Service: {label}; city: {city or "not supplied"}; channel: {channel}'}],
+                    {'role': 'user', 'content': f'Service: {label}; city: {city or "not supplied"}; channel: {channel}; recorded facts: {"; ".join(facts) or "unknown"}; possible clarification: {questions[0] if questions else "confirm current needs"}'}],
                     'temperature': 0.2, 'max_completion_tokens': 450})
             resp.raise_for_status()
-            text = resp.json()['choices'][0]['message']['content'].strip()
+            choice = resp.json()['choices'][0]
+            text = choice['message']['content'].strip()
+            if choice.get('finish_reason') == 'length' or not text.endswith(('.', '?', '!', '।')):
+                raise ValueError('Incomplete AI draft')
             if not 10 <= len(text) <= 2000:
                 raise ValueError('Invalid draft length')
-            return text, 'groq'
+
+
+            supplied = re.findall(r"\d+(?:\.\d+)?", "; ".join(facts))
+            from decimal import Decimal
+            permitted = {Decimal(v) for v in supplied}
+            emitted = re.findall(r"\d+(?:\.\d+)?", text.replace(",", ""))
+            if any(Decimal(v) not in permitted for v in emitted):
+                raise ValueError('Ungrounded numeric claim in draft')
+            return text, 'groq' 
     except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, AttributeError):
         return fallback, 'local'
 

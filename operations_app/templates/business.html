@@ -44,7 +44,7 @@
                     </div>
                 </section>
 
-                <div class="organization-selector business-selector">
+                <div class="organization-selector business-selector" {% if organizations|length == 1 %}hidden{% endif %}>
 
                     <label for="businessOrg">Organization</label>
 

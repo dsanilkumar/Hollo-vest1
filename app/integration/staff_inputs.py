@@ -24,8 +24,8 @@ class ContactInput(StrictInput):
     @field_validator('phone')
     @classmethod
     def normalize_phone(cls, value):
-        # Require an explicit country code for international numbers. A bare
-        # ten-digit Indian mobile number is normalized for this India deployment.
+
+
         value = re.sub(r'[\s().-]', '', value)
         if re.fullmatch(r'[6-9]\d{9}', value):
             value = '+91' + value
@@ -37,6 +37,31 @@ class ContactInput(StrictInput):
     @classmethod
     def blank_email(cls, value):
         return value or None
+
+
+class ProfileInput(ContactInput):
+    city: str | None = Field(default=None, max_length=100)
+    address: str | None = Field(default=None, max_length=300)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class IntakeInput(ProfileInput):
+    service_type: ServiceType | None = None
+    requirement_text: str = Field(default='', max_length=2000)
+    permitted_channels: list[Literal['whatsapp', 'email', 'phone']] = Field(default_factory=list, max_length=3)
+    permission_evidence: str = Field(default='', max_length=1000)
+
+    @model_validator(mode='after')
+    def check_intake(self):
+        if bool(self.service_type) != bool(self.requirement_text) or (self.requirement_text and len(self.requirement_text) < 10):
+            raise ValueError('Select service and enter a requirement of at least 10 characters, or leave both blank')
+        if self.permitted_channels and len(self.permission_evidence) < 8:
+            raise ValueError('Verified permission evidence is required')
+        if 'email' in self.permitted_channels and not self.email:
+            raise ValueError('Email permission requires an email address')
+        if len(set(self.permitted_channels)) != len(self.permitted_channels):
+            raise ValueError('Duplicate communication channel')
+        return self
 
 
 class RequestInput(StrictInput):
@@ -78,12 +103,16 @@ class ApprovalInput(StrictInput):
     confirmed: Literal[True]
 
 
+class DemoInterestInput(StrictInput):
+    confirmed: Literal[True]
+
+
 class ReplyInput(StrictInput):
     outcome: Literal['interested', 'contact_request', 'not_interested', 'opt_out', 'no_response']
     note: str = Field(min_length=5, max_length=1000)
 
 
-CSV_COLUMNS = ('full_name', 'phone', 'email', 'preferred_language', 'service_type', 'requirement_text')
+CSV_COLUMNS = ('full_name', 'phone', 'email', 'preferred_language', 'service_type', 'requirement_text', 'city', 'address', 'notes', 'permitted_channels', 'permission_evidence')
 MAX_CSV_BYTES = 1024 * 1024
 MAX_CSV_ROWS = 1000
 
@@ -109,8 +138,13 @@ def parse_contacts_csv(raw: bytes):
             if not any(v.strip() for v in row.values()):
                 continue
             try:
-                contact = ContactInput(full_name=row.get('full_name',''), phone=row.get('phone',''),
-                    email=row.get('email','').strip() or None, preferred_language=row.get('preferred_language','').strip() or 'en')
+                contact = IntakeInput(full_name=row.get('full_name',''), phone=row.get('phone',''),
+                    email=row.get('email','').strip() or None, preferred_language=row.get('preferred_language','').strip() or 'en',
+                    city=row.get('city','').strip() or None, address=row.get('address','').strip() or None,
+                    notes=row.get('notes','').strip() or None, service_type=row.get('service_type','').strip() or None,
+                    requirement_text=row.get('requirement_text','').strip(),
+                    permitted_channels=[x.strip() for x in row.get('permitted_channels','').split(';') if x.strip()],
+                    permission_evidence=row.get('permission_evidence','').strip())
                 text = row.get('requirement_text','').strip()
                 service = row.get('service_type','').strip()
                 if bool(text) != bool(service):
@@ -119,7 +153,7 @@ def parse_contacts_csv(raw: bytes):
                     raise ValueError('Requirement must contain 10–2,000 characters')
                 output.append((contact, ServiceType(service) if service else None, text))
             except (ValueError, TypeError) as exc:
-                # Avoid echoing personal data embedded in Pydantic error text.
+
                 raise ValueError(f'Row {line}: invalid contact, service or requirement. Check the CSV template.') from exc
         if not output:
             raise ValueError('CSV contains no contact rows')

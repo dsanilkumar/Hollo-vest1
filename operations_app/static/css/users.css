@@ -169,26 +169,20 @@
 }
 
 @media (max-width: 650px) {
-
     .user-toolbar {
         width: 100%;
     }
-
     .user-toolbar button {
         flex: 1;
     }
-
     .user-filters select,
     .user-filters input {
         width: 100%;
     }
-
     .directory-summary {
         font-size: 10px;
     }
-
     .password-control button {
         padding: 10px;
     }
-
 }

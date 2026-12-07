@@ -54,19 +54,19 @@ def detect_service(
     rules = [
         (
             ServiceType.INTERIORS,
-            r"\b(interior|interiors|modular kitchen|furnishing)\b"
+            r"\b(interior|interiors|modular kitchen|furnishing|wardrobe|false ceiling|space planning)\b"
         ),
         (
             ServiceType.RENOVATION,
-            r"\b(renovate|renovation|remodel)\b"
+            r"\b(renovate|renovation|remodel|refurbish|refurbishment)\b"
         ),
         (
             ServiceType.CONSTRUCTION,
-            r"\b(construct|construction|build a house|build a home)\b"
+            r"\b(construct|construction|build a house|build a home|build a villa|civil works|building construction)\b"
         ),
         (
             ServiceType.ARCHITECTURE,
-            r"\b(architecture|architect|architectural)\b"
+            r"\b(architecture|architect|architectural|floor plan|building plans)\b"
         ),
         (
             ServiceType.REAL_ESTATE,
@@ -92,7 +92,7 @@ def detect_intent(text: str):
     rules = [
         ("rent", r"\b(rent|rental|lease)\b"),
         ("purchase", r"\b(buy|purchase)\b"),
-        ("renovate", r"\b(renovate|renovation|remodel)\b"),
+        ("renovate", r"\b(renovate|renovation|remodel|refurbish|refurbishment)\b"),
         ("build", r"\b(build|construct|construction)\b"),
         ("design", r"\b(design|designing|interiors)\b"),
         ("consult", r"\b(consult|consultation)\b")
@@ -289,6 +289,11 @@ def detect_budget(text: str):
             matches[0].group(1)
         )
 
+    bare_budget = re.search(rf"\b(?:budget|maximum budget|budget of|budget is)\s*(?:of|is|:|up to|around)?\s*({NUMBER})(?![\d,.])", text)
+    if bare_budget:
+        suffix = text[bare_budget.end():].lstrip()
+        if not re.match(r"(?:sq\s*ft|sqft|square|acres?|days?|weeks?|months?|years?|floors?|bhk)\b", suffix):
+            return None, to_decimal(bare_budget.group(1))
     return None, None
 
 
@@ -430,6 +435,23 @@ def detect_bedrooms(text: str):
     return None
 
 
+def explicit_service_details(text, service):
+    patterns = {
+        ServiceType.CONSTRUCTION: (r"\b(?:\d+|one|two|three|four|five|six)[ -]+(?:floors?|storeys?|stories)\b", r"\bturnkey construction\b", r"\b(?:electrical and plumbing|site supervision|foundation work)\b"),
+        ServiceType.INTERIORS: (r"\b(?:modular kitchen|wardrobes?|false ceiling|living room furniture|space planning)\b",),
+        ServiceType.RENOVATION: (r"\b(?:flooring|bathrooms?|electrical work|kitchen renovation|painting|plumbing)\b",),
+        ServiceType.ARCHITECTURE: (r"\b(?:floor plans?|approval drawings?|concept drawings?|3d plans?|architectural drawings?)\b",),
+        ServiceType.CONSULTATION: (r"\b(?:site feasibility|feasibility assessment|property consultation)\b",),
+    }
+    matches = []
+    for pattern in patterns.get(service, ()):
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            value = match.group(0)
+            if value not in matches:
+                matches.append(value)
+    return matches[:15]
+
+
 def extract_local(
     requirement_text: str,
     service_hint: str | None = None
@@ -459,11 +481,9 @@ def extract_local(
 
             area = None
 
+    service = detect_service(text, service_hint)
     return ExtractedRequirement(
-        service_type=detect_service(
-            text,
-            service_hint
-        ),
+        service_type=service,
 
         intent=detect_intent(text),
 
@@ -481,5 +501,6 @@ def extract_local(
 
         timeline_days=detect_timeline(text),
 
-        bedrooms=detect_bedrooms(text)
+        bedrooms=detect_bedrooms(text),
+        additional_requirements=explicit_service_details(text, service)
     )

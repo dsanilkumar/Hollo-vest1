@@ -60,6 +60,8 @@ Rules:
 17. Do not include contact information, credentials,
     or unrelated personal data in extracted fields.
 
+19. For construction capture building type, floors, scope and site readiness when explicit. For interiors capture rooms, style, materials and handover condition. For renovation capture affected areas, existing condition and occupancy. For architecture capture deliverables, site constraints and intended use. Store these in additional_requirements only when explicitly stated. Never infer project costs or timelines.
+
 18. Preserve uncertainty when a requirement is
     ambiguous or contradictory.
 """

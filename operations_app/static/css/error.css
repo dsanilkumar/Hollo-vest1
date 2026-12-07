@@ -209,11 +209,9 @@ footer {
     .error-layout {
         grid-template-columns: 1fr;
     }
-
     .error-art {
         display: none;
     }
-
     .error-content {
         min-height: 100vh;
         padding: 28px;

@@ -173,39 +173,30 @@
 }
 
 @media (max-width: 1250px) {
-
     .security-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 }
 
 @media (max-width: 650px) {
-
     .session-record {
         flex-wrap: wrap;
         align-items: flex-start;
     }
-
     .session-details {
         min-width: 160px;
     }
-
     .danger-zone {
         padding: 17px;
     }
-
     .danger-zone button {
         width: 100%;
     }
-
     .pagination-bar {
         justify-content: center;
     }
-
     .pagination-bar > span {
         width: 100%;
         text-align: center;
     }
-
 }

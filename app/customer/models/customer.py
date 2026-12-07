@@ -64,6 +64,10 @@ class Customer(Base):
         default="en"
     )
 
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    notes: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+
     source: Mapped[str] = mapped_column(
         String(50),
         default="website"

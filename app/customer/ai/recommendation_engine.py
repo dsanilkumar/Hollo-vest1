@@ -166,6 +166,10 @@ def summarize_requirement(
             f"maximum budget: {format_inr(requirements.budget_max)}"
         )
 
+    if requirements.timeline_days is not None:
+        parts.append(f"target timeline: {requirements.timeline_days} days")
+    if requirements.bedrooms is not None:
+        parts.append(f"bedrooms: {requirements.bedrooms}")
     return "; ".join(parts)
 
 
@@ -219,6 +223,7 @@ def generate_recommendation(
     property_ids = []
 
     questions = []
+    is_service = requirements.service_type not in (None, "real_estate")
 
     if matching.status == "matched":
 
@@ -236,7 +241,7 @@ def generate_recommendation(
 
             "",
 
-            "Recommended options:"
+            "Potential service packages (not final quotations):" if is_service else "Recommended options:"
 
         ])
 
@@ -324,11 +329,9 @@ def generate_recommendation(
 
             "",
 
-            "No properties currently satisfy all your "
-            "mandatory matching criteria.",
+            ("No verified service packages currently satisfy your mandatory criteria." if is_service else "No properties currently satisfy all your mandatory matching criteria."),
 
-            "We will not recommend a property outside "
-            "your specified requirements without your approval."
+            "We will not recommend options outside your specified requirements without your approval."
 
         ])
 
@@ -374,12 +377,8 @@ def generate_recommendation(
 
         ])
 
-        questions.append(
-
-            "Could you share any additional details "
-            "about your project?"
-
-        )
+        from app.customer.ai.service_guidance import service_questions
+        questions.extend(service_questions(requirements.service_type) or ["Could you share the scope of your project?"])
 
     else:
 
@@ -392,6 +391,10 @@ def generate_recommendation(
             "We cannot confirm property options at this time."
 
         ])
+
+    if is_service:
+        from app.customer.ai.service_guidance import service_questions
+        questions.extend(q for q in service_questions(requirements.service_type) if q not in questions)
 
     if questions:
 

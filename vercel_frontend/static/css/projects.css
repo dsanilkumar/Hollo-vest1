@@ -1,0 +1,83 @@
+.project-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.project-metric {
+    padding: 18px;
+    border: 1px solid #dedfd7;
+    border-radius: 10px;
+    background: #f6f6f1;
+    display: grid;
+    gap: 6px;
+}
+
+.project-metric strong {
+    font-size: 28px;
+    color: #284637;
+}
+
+.project-metric span {
+    font-size: 13px;
+    color: #526359;
+}
+
+.project-task {
+    border: 1px solid #d9ddd4;
+    border-radius: 8px;
+    padding: 14px;
+    margin: 12px 0;
+}
+
+.project-task summary,details.intake-panel>summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.project-task-form {
+    margin-top: 14px;
+}
+
+.intake-panel progress {
+    width: 100%;
+    height: 14px;
+    accent-color: #416a51;
+}
+
+.workspace-summary-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.workspace-summary-links a {
+    color: #284637;
+    font-weight: 600;
+}
+
+.appointment-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.appointment-toolbar select {
+    min-width: 140px;
+    padding: 8px;
+}
+
+.integration-card {
+    margin-bottom: 14px;
+}
+
+.intake-panel .intake-search {
+    flex-wrap: wrap;
+}
+
+.intake-panel .intake-search select {
+    min-width: 130px;
+}

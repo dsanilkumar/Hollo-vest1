@@ -52,7 +52,7 @@ def run_migrations_offline():
 
 def run_migrations_online():
 
-    # Create the isolated staff schema before opening the migration connection.
+
     from sqlalchemy import text
     bootstrap = create_engine(settings.database_url, poolclass=pool.NullPool)
     try:

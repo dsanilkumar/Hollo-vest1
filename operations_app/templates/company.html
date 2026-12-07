@@ -41,7 +41,7 @@
 
             <div class="content">
 
-                <div class="organization-selector">
+                <div class="organization-selector" {% if organizations|length == 1 %}hidden{% endif %}>
 
                     <label for="organizationSelect">
                         Select organization

@@ -297,8 +297,7 @@ a:focus-visible {
     font-weight: 500;
     border-radius: 5px;
     white-space: nowrap;
-    transition:
-        background 0.2s,
+    transition: background 0.2s,
         border-color 0.2s;
 }
 
@@ -328,8 +327,7 @@ a:focus-visible {
     min-height: 245px;
     border-radius: 9px;
     padding: 36px;
-    background:
-        radial-gradient(
+    background: radial-gradient(
             ellipse at 90% 20%,
             #435346,
             transparent 65%
@@ -434,8 +432,7 @@ a:focus-visible {
     border-radius: 8px;
     padding: 21px;
     animation: reveal 0.6s ease both;
-    transition:
-        transform 0.2s,
+    transition: transform 0.2s,
         border-color 0.2s;
 }
 
@@ -718,7 +715,6 @@ a:focus-visible {
         opacity: 0;
         transform: translateY(10px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -726,130 +722,100 @@ a:focus-visible {
 }
 
 @media (max-width: 1250px) {
-
     .current-date {
         display: none;
     }
-
     .modules-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 }
 
 @media (max-width: 1050px) {
-
     .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
     .business-grid {
         grid-template-columns: 1fr;
     }
-
     .profile-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 }
 
 @media (max-width: 850px) {
-
     .sidebar {
         transform: translateX(-100%);
         transition: transform 0.25s ease;
         visibility: hidden;
     }
-
     .sidebar.open {
         transform: translateX(0);
         visibility: visible;
     }
-
     .main-content {
         margin-left: 0;
     }
-
     .menu-button {
         display: block;
     }
-
     .topbar {
         padding: 18px;
     }
-
     .content {
         padding: 20px;
     }
-
 }
 
 @media (max-width: 520px) {
-
     .topbar h1 {
         font-size: 18px;
     }
-
     .account-summary {
         display: none;
     }
-
     .hero {
         padding: 26px 22px;
     }
-
     .hero-edition {
         display: none;
     }
-
     .hero-art {
         width: 80%;
     }
-
     .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
-
     .stat-card {
         padding: 14px;
     }
-
     .stat-top small {
         display: none;
     }
-
     .stat-card h3 {
         font-size: 28px;
     }
-
     .section-header h2,
     .panel-header h2 {
         font-size: 18px;
     }
-
     .panel {
         padding: 17px;
     }
-
     .modules-grid,
     .profile-grid {
         grid-template-columns: 1fr;
     }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
-
 }
-
 
 body {
     cursor: default;

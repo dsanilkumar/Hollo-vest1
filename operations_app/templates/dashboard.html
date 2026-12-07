@@ -16,9 +16,14 @@
     <link rel="stylesheet"
           href="/static/css/dashboard.css">
 
-    <script src="/static/js/auth.js" defer></script>
+    <script src="/static/js/auth.js" defer>
+</script>
 
-    <script src="/static/js/dashboard.js" defer></script>
+    <script src="/static/js/dashboard.js" defer>
+</script>
+    <link rel="stylesheet" href="/static/css/projects.css">
+    <script src="/static/js/workspace_summary.js" defer>
+</script>
 
 </head>
 
@@ -89,7 +94,8 @@
 
                         <div class="hero-status">
 
-                            <span class="status-dot"></span>
+                            <span class="status-dot">
+</span>
 
                             Authenticated workspace
 
@@ -104,6 +110,28 @@
                 </section>
 
                 {% if dashboard.is_admin %}
+                {% if summary_org %}
+<section class="section" id="workspaceSummary" data-org="{{ summary_org }}">
+<div class="section-header">
+<div>
+<p class="eyebrow">CUSTOMER & PROJECT INTELLIGENCE</p>
+<h2>Work requiring attention</h2>
+</div>
+<button type="button" class="outline-button" id="refreshWorkspaceSummary">Refresh activity</button>
+</div>
+<div id="workspaceMetrics" class="project-metrics" aria-live="polite">Loading activity…</div>
+<h3>Customer request pipeline</h3>
+<div id="workspacePipeline" class="project-metrics">
+</div>
+<div class="workspace-summary-links">
+<a href="/dashboard/customers">Customers</a>
+<a href="/dashboard/customer-requests">Requests & appointments</a>
+<a href="/dashboard/ai-follow-up">AI Follow-up</a>
+<a href="/dashboard/projects">Projects</a>
+<a href="/dashboard/approvals">Lead approvals</a>
+</div>
+</section>
+{% endif %}
 
                 <section class="section">
 
@@ -380,7 +408,8 @@
 
                         <span class="live-label">
 
-                            <span class="status-dot"></span>
+                            <span class="status-dot">
+</span>
 
                             Database records
 
@@ -484,7 +513,9 @@
                                 WORKSPACE
                             </span>
 
-                            <h3><a href="{{ module[2] }}" style="color:inherit">{{ module[0] }}</a></h3>
+                            <h3>
+<a href="{{ module[2] }}" style="color:inherit">{{ module[0] }}</a>
+</h3>
 
                             <p>{{ module[1] }}</p>
 

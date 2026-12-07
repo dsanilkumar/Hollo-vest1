@@ -140,12 +140,16 @@ def process_enquiry(
 
         return "cancelled"
 
-    create_customer_recommendation(
+    recommendation = create_customer_recommendation(
         db=db,
         customer=customer,
         enquiry_id=enquiry.id
     )
 
+    if settings.staff_approval_required and customer.source in {'company_csv', 'company_manual'}:
+        from sqlalchemy import update
+        db.execute(update(Enquiry).where(Enquiry.id == enquiry_id, Enquiry.status.in_(['new','analyzing','matched','follow_up']))
+            .values(status='matched' if recommendation.status == 'matched' else 'follow_up'))
     if not settings.staff_approval_required:
         prepare_automatic_communication(db=db, customer=customer, enquiry_id=enquiry.id)
         from app.journey.services import enroll_follow_up

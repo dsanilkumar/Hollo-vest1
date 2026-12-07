@@ -1,3 +1,5 @@
+> Current refinement: see `REFINEMENT_RELEASE.md` for the new project migration and test results.
+
 # Upgrade the existing Hollovest deployment
 
 Use the current GitHub repository and the current Render web service/database and Vercel project. Do not create new services or delete the PostgreSQL database.
@@ -6,10 +8,10 @@ Use the current GitHub repository and the current Render web service/database an
 
 Back up the existing project (including uncommitted changes) and take a fresh PostgreSQL backup using your authorized database connection. Keep the backup private, outside Git. Do not expose the database URL or passwords. Close the local server and worker before upgrading. Keep your existing `.env`, `.venv`, `.git` and administrator credentials.
 
-Extract `Hollovest_Staff_Release.zip` into a **new** folder named `Hollovest_Staff_Release` under Downloads, so it contains a `Hollovest` subfolder. In PowerShell:
+Extract `Hollovest_Refined_Release.zip` into a **new** folder named `Hollovest_Refined_Release` under Downloads, so it contains a `Hollovest` subfolder. In PowerShell:
 
 ```powershell
-$source = "$env:USERPROFILE\Downloads\Hollovest_Staff_Release\Hollovest"
+$source = "$env:USERPROFILE\Downloads\Hollovest_Refined_Release\Hollovest"
 $target = "$env:USERPROFILE\Downloads\Hollovest"
 if (!(Test-Path "$source\app\main.py") -or !(Test-Path "$target\.git")) { throw 'Check the extracted release and existing Git project paths.' }
 robocopy $source $target /E /XD .git .venv __pycache__ .pytest_cache /XF .env

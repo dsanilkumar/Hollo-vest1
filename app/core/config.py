@@ -96,7 +96,7 @@ class Settings(BaseSettings):
 
     follow_up_enabled: bool = True
 
-    # Staff must approve every outgoing communication in the current product.
+
     staff_approval_required: bool = True
 
     integration_enabled: bool = True

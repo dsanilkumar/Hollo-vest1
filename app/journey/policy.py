@@ -17,7 +17,7 @@ def follow_up_schedule(now: datetime) -> list[datetime]:
 
 
 def within_follow_up_window(scheduled: datetime, now: datetime) -> bool:
-    # Persisted timestamps represent UTC; SQLite compatibility runs may return naive values.
+
     scheduled = scheduled if scheduled.tzinfo else scheduled.replace(tzinfo=timezone.utc)
     now = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
     return scheduled <= now < scheduled + timedelta(hours=8)

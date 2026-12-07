@@ -76,8 +76,7 @@
     border-radius: 5px;
     font-size: 12px;
     font-weight: 500;
-    transition:
-        background 0.2s,
+    transition: background 0.2s,
         transform 0.2s;
 }
 
@@ -294,7 +293,6 @@
         opacity: 0;
         transform: translateY(10px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -302,33 +300,26 @@
 }
 
 @media (max-width: 650px) {
-
     .organization-selector {
         align-items: stretch;
         flex-direction: column;
     }
-
     .organization-selector select {
         width: 100%;
     }
-
     .management-dialog {
         padding: 20px;
     }
-
     .filter-bar {
         flex-direction: column;
         align-items: stretch;
     }
-
     .filter-bar input,
     .filter-bar select {
         width: 100%;
     }
-
     .form-grid {
         grid-template-columns: 1fr;
         gap: 0;
     }
-
 }

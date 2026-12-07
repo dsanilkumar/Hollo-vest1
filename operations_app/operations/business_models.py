@@ -138,3 +138,26 @@ class Notification(Record, Base):
     user_id: Mapped[UUID] = mapped_column(ForeignKey('users.id'), index=True)
     message: Mapped[str] = mapped_column(String(500))
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Project(Record, Base):
+    __tablename__ = 'projects'
+    title: Mapped[str] = mapped_column(String(150))
+    customer_id: Mapped[UUID | None] = mapped_column(Uuid)
+    service: Mapped[str] = mapped_column(String(30))
+    description: Mapped[str] = mapped_column(Text, default='')
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(20), default='planned')
+    __table_args__ = (CheckConstraint("status IN ('planned','active','on_hold','completed')", name='ck_project_status'),)
+
+
+class ProjectTask(Record, Base):
+    __tablename__ = 'project_tasks'
+    project_id: Mapped[UUID] = mapped_column(ForeignKey('projects.id'), index=True)
+    employee_id: Mapped[UUID | None] = mapped_column(ForeignKey('employees.id'))
+    title: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(Text, default='')
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    progress: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default='todo')
+    __table_args__ = (CheckConstraint('progress BETWEEN 0 AND 100', name='ck_task_progress'), CheckConstraint("(status='done' AND progress=100) OR (status IN ('todo','in_progress','blocked') AND progress<100)", name='ck_task_status'))

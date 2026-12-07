@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
@@ -53,6 +54,14 @@ def normalize_property_type(
         property_type,
         property_type
     )
+
+def verified_inventory_property_type(property_type, title):
+    if normalize(property_type) != 'plot':
+        return property_type
+    title = normalize(title)
+    kinds = [kind for kind in ('residential', 'commercial') if re.search(r"\b" + kind + r"\s+(?:plot|land)\b", title)]
+    return kinds[0] + ' plot' if len(kinds) == 1 else property_type
+
 
 def property_type_matches(
     requested: str | None,

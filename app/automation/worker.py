@@ -149,7 +149,7 @@ def run_worker(
 
                     raise
 
-            # Legacy auto-delivery is deliberately disabled in staff approval mode.
+
             if not settings.staff_approval_required:
                 try:
                     with SessionLocal() as db:

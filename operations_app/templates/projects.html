@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include 'components/intake_head.html' %}
+<title>Projects | Hollovest</title>
+<script src="/static/js/projects.js" defer>
+</script>
+</head>
+<body>
+<div class="workspace">
+<div id="sidebarOverlay" class="sidebar-overlay" hidden>
+</div>
+{% include 'components/sidebar.html' %}
+<main class="main-content">
+{% include 'components/topbar.html' %}
+<div class="content intake-content">
+<header class="intake-intro">
+<p class="eyebrow">PROJECT DELIVERY / CONTROL CENTER</p>
+<h2>Projects<span>.</span>
+</h2>
+<p>Plan client projects, assign employees, track deadlines and measure task completion.</p>
+</header>
+{% if integration_enabled and organizations %}
+{% include 'components/intake_org.html' %}
+<section class="intake-panel">
+<div class="intake-heading">
+<h3>Project portfolio</h3>
+<button class="outline-button" id="refreshProjects">Refresh</button>
+</div>
+<div id="projectSummary" class="project-metrics">
+</div>
+<label>Filter projects <select id="projectFilter">
+<option value="">All statuses</option>
+<option value="planned">Planned</option>
+<option value="active">Active</option>
+<option value="on_hold">On hold</option>
+<option value="completed">Completed</option>
+</select>
+</label>
+</section>
+<details class="intake-panel" open>
+<summary>New project</summary>
+<form id="projectForm" class="intake-form">
+<div class="intake-fields">
+<label>Project name<input name="title" required maxlength="150">
+</label>
+<label>Service<select name="service">
+<option value="construction">Construction</option>
+<option value="interiors">Interior design</option>
+<option value="renovation">Renovation</option>
+<option value="architecture">Architecture</option>
+<option value="real_estate">Real estate</option>
+<option value="consultation">Consultation</option>
+</select>
+</label>
+</div>
+<div class="intake-fields">
+<label>Customer (optional)<select name="customer_id" id="projectCustomer">
+<option value="">No linked customer</option>
+</select>
+</label>
+<label>Target completion (local time)<input type="datetime-local" name="due_date">
+</label>
+</div>
+<label>Scope and deliverables<textarea name="description" maxlength="3000" rows="3">
+</textarea>
+</label>
+<button type="submit" class="action-button">Create project</button>
+</form>
+</details>
+<section id="projectList" class="intake-list">
+</section>
+{% else %}
+{% include 'components/intake_unavailable.html' %}
+{% endif %}
+{% include 'components/intake_footer.html' %}
+</div>
+</main>
+</div>
+</body>
+</html>

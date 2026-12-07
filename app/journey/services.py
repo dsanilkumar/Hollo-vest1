@@ -249,13 +249,13 @@ def create_voice_session(db, customer, enquiry, request_id, dispatch_id=None, op
         active = db.scalar(select(VoiceSession).where(VoiceSession.customer_id == customer.id,
             VoiceSession.enquiry_id == enquiry.id, VoiceSession.status == 'active').order_by(VoiceSession.created_at.desc()).limit(1))
         if active:
-            # Consolidate any pre-upgrade duplicates without deleting transcripts.
+
             db.execute(update(VoiceSession).where(VoiceSession.customer_id == customer.id,
                 VoiceSession.enquiry_id == enquiry.id, VoiceSession.status == 'active', VoiceSession.id != active.id)
                 .values(status='cancelled', ended_at=utc_now()))
             return active
     else:
-        # Each scheduled call has its own record; close the previous active simulation.
+
         db.execute(update(VoiceSession).where(VoiceSession.customer_id == customer.id,
             VoiceSession.enquiry_id == enquiry.id, VoiceSession.status == 'active').values(status='cancelled', ended_at=utc_now()))
     session = VoiceSession(organization_id=customer.organization_id, customer_id=customer.id,

@@ -37,7 +37,7 @@ def main():
         INTEGRATION_ENABLED="true"
     )
 
-    # Prepare the existing database.
+
     subprocess.run(
         [
             sys.executable,
@@ -49,7 +49,7 @@ def main():
         check=True
     )
 
-    # Ensure the administrator account exists.
+
     subprocess.run(
         [
             sys.executable,
@@ -60,7 +60,7 @@ def main():
         check=True
     )
 
-    # Correct the existing administrator display name.
+
     subprocess.run(
         [
             sys.executable,
@@ -115,8 +115,8 @@ finally:
         check=True
     )
 
-    # Remove obsolete demo and bootstrap credentials
-    # from the running application environment.
+
+
     env.pop("HOLLO_DEMO_PASSWORD", None)
     env.pop("HOLLO_LEGACY_TEST_ROUTES", None)
     env.pop("STAFF_ADMIN_PASSWORD", None)
@@ -135,7 +135,7 @@ finally:
     signal.signal(signal.SIGINT, stop)
 
     try:
-        # Start the background automation worker.
+
         children.append(
             subprocess.Popen(
                 [
@@ -147,7 +147,7 @@ finally:
             )
         )
 
-        # Start the FastAPI application.
+
         children.append(
             subprocess.Popen(
                 [

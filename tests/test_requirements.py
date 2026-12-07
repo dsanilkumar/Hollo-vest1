@@ -188,7 +188,7 @@ def test_mocked_ai_provider():
             }
 
     result = analyze_requirement(
-        "I need a residential property.",
+        "I need a 1500 sqft residential property in Bengaluru within 1.2 crore.",
         provider=MockProvider()
     )
 

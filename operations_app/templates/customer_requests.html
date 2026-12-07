@@ -1,13 +1,409 @@
-<!doctype html><html lang="en"><head>{% include 'components/intake_head.html' %}<title>Customer requests | Hollovest</title><script src="/static/js/staff_workspace.js" defer></script><script src="/static/js/integration.js" defer></script></head>
-<body data-workspace="requests"><div class="workspace"><div id="sidebarOverlay" class="sidebar-overlay" hidden></div>{% include 'components/sidebar.html' %}
-<main class="main-content">{% include 'components/topbar.html' %}<div class="content intake-content">
-<header class="intake-intro"><p class="eyebrow">CUSTOMER INTELLIGENCE / REQUESTS</p><h2>Customer requests<span>.</span></h2><p>Record requirements supplied by clients, review AI analysis and matching results, and schedule appointments with available specialists.</p></header>
-{% if integration_enabled and organizations %}{% include 'components/intake_org.html' %}
-{% if user.role in ['company_admin','super_admin'] %}
-<div class="intake-grid">
-<section class="intake-panel"><p class="eyebrow">01 / REQUIREMENTS</p><h3>Record a client request</h3><p>Select an existing company customer. New contacts can be created in <a href="/dashboard/customers">Customers</a>.</p><form id="requestForm" class="intake-form"><label>Find customer by name or phone<input type="search" id="requestContactQuery" placeholder="Search customers" maxlength="150"></label><button class="outline-button" id="findRequestContact" type="button">Find customer</button><label>Customer<select name="customer_id" id="requestContact" required><option value="">Choose customer</option></select></label><label>Service<select name="service_type" required><option value="real_estate">Real estate</option><option value="interiors">Interiors</option><option value="construction">Construction</option><option value="renovation">Renovation</option><option value="architecture">Architecture</option><option value="consultation">Consultation</option></select></label><label>Client requirement<textarea name="requirement_text" rows="4" minlength="10" maxlength="2000" required placeholder="Location, budget, area and specific needs"></textarea></label><button class="action-button" type="submit">Save and analyze</button></form></section>
-<section class="intake-panel"><p class="eyebrow">02 / SCHEDULING</p><h3>Record an appointment request</h3><p>Capture a client's preferred meeting time. Confirm the actual booking below after checking employee availability.</p><form id="appointmentForm" class="intake-form"><label>Find customer request<input type="search" id="appointmentQuery" placeholder="Search name or requirement" maxlength="150"></label><button class="outline-button" type="button" id="findAppointmentRequest">Find request</button><label>Customer request<select name="enquiry_id" id="appointmentEnquiry" required><option value="">Choose request</option></select></label><div class="intake-fields"><label>Meeting type<select name="mode"><option value="branch_visit">Branch visit</option><option value="phone">Phone</option><option value="video">Video</option></select></label><label>Preferred date and time<input type="datetime-local" name="preferred_at" required></label></div><label>Requested city or branch<input name="location" maxlength="200" placeholder="Branch city, name or code"></label><label>Notes<textarea name="note" rows="2" maxlength="1000"></textarea></label><button type="submit" class="action-button">Save appointment request</button></form></section></div>
-<section class="intake-panel"><div class="intake-heading"><div><p class="eyebrow">CLIENT REQUIREMENTS</p><h3>Request register <span id="requestCount" class="intake-count"></span></h3></div><form id="requestSearch" class="intake-search"><input name="q" type="search" placeholder="Search client or requirement" maxlength="150" aria-label="Search requests"><button class="outline-button" type="submit">Search</button></form></div><div id="requestList" class="intake-list"></div><div class="intake-pagination" id="requestPages"></div></section>
-{% endif %}
-<section class="intake-panel appointments-section"><div class="intake-heading"><div><p class="eyebrow">APPOINTMENT INBOX</p><h3>Appointment requests</h3><p>Review a request to confirm a specialist and meeting duration, or decline it. Confirmed appointments appear in Appointments.</p></div><button class="outline-button" id="refreshRequests" type="button">Refresh</button></div><div id="customerRequests"></div></section>
-{% else %}{% include 'components/intake_unavailable.html' %}{% endif %}{% include 'components/intake_footer.html' %}</div></main></div></body></html>
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    {% include 'components/intake_head.html' %}
+    <title>Customer requests | Hollovest</title>
+
+    <script src="/static/js/staff_workspace.js" defer></script>
+    <script src="/static/js/integration.js" defer></script>
+</head>
+
+<body data-workspace="requests">
+
+    <div class="workspace">
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"
+             hidden>
+        </div>
+
+        {% include 'components/sidebar.html' %}
+
+        <main class="main-content">
+
+            {% include 'components/topbar.html' %}
+
+            <div class="content intake-content">
+
+                <header class="intake-intro">
+                    <p class="eyebrow">
+                        CUSTOMER INTELLIGENCE / REQUESTS
+                    </p>
+
+                    <h2>Customer requests<span>.</span></h2>
+
+                    <p>
+                        Review customer requirements, AI analysis,
+                        inventory matches and schedule appointments
+                        with available specialists.
+                    </p>
+                </header>
+
+                {% if integration_enabled and organizations %}
+
+                {% include 'components/intake_org.html' %}
+
+                {% if user.role in ['company_admin','super_admin'] %}
+
+                
+
+                <section class="intake-panel">
+
+                    <p class="eyebrow">
+                        01 / SCHEDULING
+                    </p>
+
+                    <h3>Record an appointment request</h3>
+
+                    <p>
+                        Select a customer request and schedule
+                        the preferred meeting date and time.
+                        Confirm the booking after checking
+                        employee availability.
+                    </p>
+
+                    <form id="appointmentForm" class="intake-form">
+
+                        <label>
+                            Find customer request
+
+                            <input
+                                type="search"
+                                id="appointmentQuery"
+                                placeholder="Search name or requirement"
+                                maxlength="150">
+                        </label>
+
+                        <button
+                            class="outline-button"
+                            type="button"
+                            id="findAppointmentRequest">
+
+                            Find request
+
+                        </button>
+
+                        <label>
+                            Customer request
+
+                            <select
+                                name="enquiry_id"
+                                id="appointmentEnquiry"
+                                required>
+
+                                <option value="">
+                                    Choose request
+                                </option>
+
+                            </select>
+                        </label>
+
+                        <div class="intake-fields">
+
+                            <label>
+                                Meeting type
+
+                                <select name="mode">
+
+                                    <option value="branch_visit">
+                                        Branch visit
+                                    </option>
+
+                                    <option value="phone">
+                                        Phone
+                                    </option>
+
+                                    <option value="video">
+                                        Video
+                                    </option>
+
+                                </select>
+                            </label>
+
+                            <label>
+                                Preferred date and time
+
+                                <input
+                                    type="datetime-local"
+                                    name="preferred_at"
+                                    required>
+                            </label>
+
+                        </div>
+
+                        <label>
+                            Requested city or branch
+
+                            <input
+                                name="location"
+                                maxlength="200"
+                                placeholder="Branch city, name or code">
+                        </label>
+
+                        <label>
+                            Notes
+
+                            <textarea
+                                name="note"
+                                rows="2"
+                                maxlength="1000"
+                                placeholder="Additional meeting details">
+                            </textarea>
+                        </label>
+
+                        <button
+                            type="submit"
+                            class="action-button">
+
+                            Save appointment request
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+
+                
+
+                <section class="intake-panel">
+
+                    <div class="intake-heading">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                02 / CLIENT REQUIREMENTS
+                            </p>
+
+                            <h3>
+                                Request register
+
+                                <span
+                                    id="requestCount"
+                                    class="intake-count">
+                                </span>
+                            </h3>
+
+                        </div>
+
+                        <form
+                            id="requestSearch"
+                            class="intake-search">
+
+                            <input
+                                name="q"
+                                type="search"
+                                placeholder="Search client or requirement"
+                                maxlength="150"
+                                aria-label="Search requests">
+
+                            <select
+                                name="status"
+                                aria-label="Filter request status">
+
+                                <option value="">
+                                    All stages
+                                </option>
+
+                                <option value="new">
+                                    New
+                                </option>
+
+                                <option value="analyzing">
+                                    Analyzing
+                                </option>
+
+                                <option value="matched">
+                                    Matched
+                                </option>
+
+                                <option value="follow_up">
+                                    Follow Up
+                                </option>
+
+                                <option value="qualified">
+                                    Qualified
+                                </option>
+
+                                <option value="approval_pending">
+                                    Approval Pending
+                                </option>
+
+                                <option value="assigned">
+                                    Assigned
+                                </option>
+
+                                <option value="converted">
+                                    Converted
+                                </option>
+
+                                <option value="closed">
+                                    Closed
+                                </option>
+
+                            </select>
+
+                            <select
+                                name="service"
+                                aria-label="Filter service">
+
+                                <option value="">
+                                    All services
+                                </option>
+
+                                <option value="real_estate">
+                                    Real Estate
+                                </option>
+
+                                <option value="construction">
+                                    Construction
+                                </option>
+
+                                <option value="interiors">
+                                    Interiors
+                                </option>
+
+                                <option value="renovation">
+                                    Renovation
+                                </option>
+
+                                <option value="architecture">
+                                    Architecture
+                                </option>
+
+                                <option value="consultation">
+                                    Consultation
+                                </option>
+
+                            </select>
+
+                            <button
+                                class="outline-button"
+                                type="submit">
+
+                                Search
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <p id="historyFilter" hidden>
+
+                        Showing one customer's request history.
+
+                        <a href="/dashboard/customer-requests">
+                            Show all requests
+                        </a>
+
+                    </p>
+
+                    <div
+                        id="requestList"
+                        class="intake-list">
+                    </div>
+
+                    <div
+                        class="intake-pagination"
+                        id="requestPages">
+                    </div>
+
+                </section>
+
+                {% endif %}
+
+
+                
+
+                <section class="intake-panel appointments-section">
+
+                    <div class="intake-heading">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                APPOINTMENT INBOX
+                            </p>
+
+                            <h3>Appointment requests</h3>
+
+                            <p>
+                                Review appointment requests,
+                                confirm a specialist and meeting
+                                duration, or decline the request.
+                                Confirmed bookings appear in
+                                Appointments.
+                            </p>
+
+                        </div>
+
+                        <button
+                            class="outline-button"
+                            id="refreshRequests"
+                            type="button">
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                    <div class="appointment-toolbar">
+
+                        <label for="appointmentFilter">
+                            Status
+                        </label>
+
+                        <select id="appointmentFilter">
+
+                            <option value="requested">
+                                Awaiting decision
+                            </option>
+
+                            <option value="">
+                                All requests
+                            </option>
+
+                            <option value="confirmed">
+                                Confirmed
+                            </option>
+
+                            <option value="declined">
+                                Declined
+                            </option>
+
+                            <option value="cancelled">
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                        <span id="appointmentCounts"></span>
+
+                    </div>
+
+                    <div id="customerRequests"></div>
+
+                </section>
+
+                {% else %}
+
+                    {% include 'components/intake_unavailable.html' %}
+
+                {% endif %}
+
+                {% include 'components/intake_footer.html' %}
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

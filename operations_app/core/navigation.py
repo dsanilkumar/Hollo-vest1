@@ -132,7 +132,17 @@ NAVIGATION_ITEMS.append({"label":"Customer check-in","symbol":"↳","path":"/das
 NAVIGATION_ITEMS.insert(3, {"label":"Customer requests","symbol":"↗","path":"/dashboard/customer-requests","group":"MAIN WORKSPACE","roles":LEADERSHIP_ROLES | {"receptionist"},"enabled":True})
 NAVIGATION_ITEMS.append({"label":"Notifications","symbol":"✉","path":"/dashboard/notifications","group":"PERSONAL","roles":ALL_ROLES,"enabled":True})
 
+NAVIGATION_ITEMS.insert(5, {"label":"Projects","symbol":"▧","path":"/dashboard/projects","group":"MAIN WORKSPACE","roles":ADMIN_ROLES,"enabled":True})
+
+
+for _item in NAVIGATION_ITEMS:
+    if _item['path'] in {'/dashboard/customers','/dashboard/customer-requests','/dashboard/ai-follow-up','/dashboard/customer-check-in','/dashboard/approvals','/dashboard/appointments','/dashboard/reception'}:
+        _item['group'] = 'CUSTOMER & LEADS'
+    elif _item['path'] in {'/dashboard/projects','/dashboard/inventory','/dashboard/employees','/dashboard/attendance','/dashboard/assignment','/dashboard/biometric'}:
+        _item['group'] = 'PROJECTS & OPERATIONS'
+
 PAGE_TITLES = {
+    "/dashboard/projects":"Project management",
     "/dashboard/customers":"Customer directory",
     "/dashboard/ai-follow-up":"AI Follow-up",
     "/dashboard/customer-check-in":"Customer check-in",

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import re
 
 from pydantic import ValidationError
 
@@ -112,7 +113,54 @@ def identify_missing_information(
             "When are you planning to proceed?"
         )
 
+    from app.customer.ai.service_guidance import service_questions
+    if service and service != ServiceType.REAL_ESTATE:
+        questions.extend(service_questions(service.value))
+
     return missing, questions
+
+
+def verify_extracted_facts(requirements, requirement_text, service_hint):
+    """Flag obvious model inventions; do not replace ambiguous evidence with guesses.
+
+    The local extractor is not a universal language parser. Only reject conflicts
+    with its explicit numeric/city evidence or invented cities with no text support.
+    """
+    local = extract_local(requirement_text, service_hint)
+    from app.customer.ai.matching_engine import normalize_city
+    if requirements.city:
+        if local.city and normalize_city(requirements.city) != normalize_city(local.city):
+            raise AIProviderError("Conflicting city in model output")
+        if not local.city and not re.search(r"(?<!\w)" + re.escape(requirements.city) + r"(?!\w)", requirement_text, re.IGNORECASE):
+            raise AIProviderError("City not grounded in request")
+    for field in ('budget_min','budget_max','area_sqft','timeline_days','bedrooms'):
+        inferred = getattr(requirements, field)
+        explicit = getattr(local, field)
+        if inferred is not None and explicit is not None and inferred != explicit:
+            raise AIProviderError("Model conflicts with explicit requirement: " + field)
+
+    if (requirements.budget_min is not None or requirements.budget_max is not None) and not re.search(r"\d|₹|\b(?:lakh|lac|crore|thousand|million|hundred|rupees)\b", requirement_text, re.I):
+        raise AIProviderError("Budget not grounded in request")
+    if requirements.location:
+        from app.customer.ai.matching_engine import normalize_locality
+        if local.location and normalize_locality(requirements.location) != normalize_locality(local.location):
+            raise AIProviderError("Conflicting locality in model output")
+        if not local.location and not re.search(r"(?<!\w)" + re.escape(requirements.location) + r"(?!\w)", requirement_text, re.I):
+            raise AIProviderError("Locality not grounded in request")
+    if requirements.intent and local.intent and requirements.intent != local.intent:
+        raise AIProviderError("Conflicting intent in model output")
+    if requirements.property_type and local.property_type and local.property_type != "plot":
+        from app.customer.ai.matching_engine import normalize_property_type
+        if normalize_property_type(requirements.property_type) != normalize_property_type(local.property_type):
+            raise AIProviderError("Conflicting property type in model output")
+    if local.budget_max is None and local.budget_min is None and (requirements.budget_max is not None or requirements.budget_min is not None):
+        if not re.search(r"(?:₹|\brs\.?\s*|\binr\s*)\s*\d|\d[\d,.]*\s*(?:lakh|lac|crore|thousand|rupees)\b", requirement_text, re.I):
+            raise AIProviderError("Budget not supported by monetary evidence")
+    for field in ('city', 'location', 'intent', 'property_type', 'budget_min', 'budget_max', 'area_sqft', 'timeline_days', 'bedrooms'):
+        if getattr(requirements, field) is None and getattr(local, field) is not None:
+            setattr(requirements, field, getattr(local, field))
+    requirements.additional_requirements = list(dict.fromkeys(requirements.additional_requirements + local.additional_requirements))[:15]
+    return ExtractedRequirement.model_validate(requirements.model_dump())
 
 
 def analyze_requirement(
@@ -151,6 +199,7 @@ def analyze_requirement(
                 )
             )
 
+            requirements = verify_extracted_facts(requirements, requirement_text, service_hint)
             provider_name = "groq"
 
         except (

@@ -1,3 +1,9 @@
+# Current release validation
+
+See `REFINEMENT_RELEASE.md` for current tests: 18 targeted tests passed. The full PostgreSQL suite and cloud deployment have not been verified.
+
+## Historical report (previous release)
+
 # Release verification
 
 20 new staff-workspace tests passed. 59 selected legacy/integration regression tests passed, with one PostgreSQL-dependent test skipped. Python syntax compilation and JavaScript syntax checks passed in the release environment.

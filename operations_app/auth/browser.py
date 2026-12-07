@@ -295,6 +295,8 @@ def dashboard_page(
         db,
         user
     )
+    from app.core.config import settings as customer_settings
+    summary_org = str(customer_settings.organization_id) if customer_settings.integration_enabled and (user.role == "super_admin" or user.organization_id == customer_settings.organization_id) else ""
 
     response = templates.TemplateResponse(
         request=request,
@@ -305,7 +307,8 @@ def dashboard_page(
             "role_name": (
                 user.role.replace("_", " ").title()
             ),
-            "dashboard": dashboard
+            "dashboard": dashboard,
+            "summary_org": summary_org
         }
     )
 

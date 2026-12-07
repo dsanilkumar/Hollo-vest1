@@ -3926,7 +3926,7 @@ def test_integration_admin_navigation():
         "/dashboard/biometric", "/dashboard/reception", "/dashboard/assignment",
         "/dashboard/approvals", "/dashboard/appointments", "/dashboard/analytics",
         "/dashboard/notifications", "/dashboard/customer-requests",
-        "/dashboard/customers", "/dashboard/ai-follow-up", "/dashboard/customer-check-in"
+        "/dashboard/customers", "/dashboard/ai-follow-up", "/dashboard/customer-check-in", "/dashboard/projects"
     }
 
 

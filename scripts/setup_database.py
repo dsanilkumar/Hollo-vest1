@@ -55,8 +55,8 @@ def main():
                 db.commit()
                 print("Created shared customer/operations organization:", settings.organization_id)
             else:
-                # Change only the known old product branding, not arbitrary organization data.
-                # The split literal identifies the legacy value without carrying the old brand into UI text.
+
+
                 legacy_name = "Ivory" + " Construction"
                 legacy_slug = "ivory" + "-construction"
                 changed = False

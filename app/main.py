@@ -62,7 +62,7 @@ app = FastAPI(
 )
 
 
-# The old customer web/API routes are only mounted for explicit offline regression tests.
+
 from fastapi.responses import RedirectResponse
 
 LEGACY_TEST_ROUTES = (
@@ -178,19 +178,20 @@ def database_health():
 
     )
 
-# Operations routes use a separate staff authentication namespace and schema.
+
 from operations_app import main as operations_main
 from operations_app.core.error_handlers import register_error_handlers
 from fastapi.responses import HTMLResponse
 from fastapi.exceptions import RequestValidationError
 from app.integration.routes import router as integration_router
 from app.integration.staff_workspace import router as staff_workspace_router
+from app.integration.projects import router as projects_router
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR.parent / "operations_app" / "static")), name="operations_static")
 for staff_module in (operations_main.customer_router, operations_main.operations_router, operations_main.auth_router,
                      operations_main.browser_router, operations_main.management_router,
                      operations_main.company_router, operations_main.user_browser_router,
-                     operations_main.security_router, staff_workspace_router, integration_router, operations_main.business_router):
+                     operations_main.security_router, staff_workspace_router, projects_router, integration_router, operations_main.business_router):
     app.include_router(staff_module)
 register_error_handlers(app)
 app.add_exception_handler(RequestValidationError, operations_main.safe_validation_error)
@@ -200,7 +201,7 @@ def integrated_readiness():
     from app.core.database import engine
     try:
         with engine.connect() as db:
-            ready = db.execute(text("SELECT to_regclass('public.enquiries') IS NOT NULL AND to_regclass('operations.inventory') IS NOT NULL")).scalar()
+            ready = db.execute(text("SELECT to_regclass('public.enquiries') IS NOT NULL AND to_regclass('operations.inventory') IS NOT NULL AND to_regclass('operations.projects') IS NOT NULL AND to_regclass('operations.project_tasks') IS NOT NULL")).scalar()
             if ready:
                 return {"status":"ready", "database":"connected", "customer_schema":"public", "operations_schema":"operations"}
     except SQLAlchemyError:
@@ -211,8 +212,8 @@ def integrated_readiness():
 def portal():
     return RedirectResponse("/login", status_code=303, headers={"Cache-Control": "no-store"})
 
-# No separate demo password or customer login. Preserve existing staff sessions.
-# Legacy destructive reset is accessible only in explicit offline regression mode.
+
+
 if LEGACY_TEST_ROUTES:
     from app.integration.reset import router as workspace_reset_router
     app.include_router(workspace_reset_router)
@@ -220,7 +221,7 @@ if LEGACY_TEST_ROUTES:
 @app.middleware("http")
 async def response_security(request: Request, call_next):
     response = await call_next(request)
-    # No shared-cache storage for authenticated HTML and API responses.
+
     if not request.url.path.startswith(("/static/", "/customer-static/")):
         response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"

@@ -51,8 +51,7 @@ button:disabled {
     position: relative;
     min-height: 100vh;
     overflow: hidden;
-    background:
-        radial-gradient(
+    background: radial-gradient(
             ellipse at 80% 30%,
             #344139 0%,
             transparent 55%
@@ -270,8 +269,7 @@ button:disabled {
     font-size: 14px;
     color: var(--charcoal);
     outline: none;
-    transition:
-        border-color 0.2s,
+    transition: border-color 0.2s,
         box-shadow 0.2s;
 }
 
@@ -318,8 +316,7 @@ button:disabled {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    transition:
-        background 0.2s,
+    transition: background 0.2s,
         transform 0.2s;
     margin-top: 30px;
 }
@@ -523,8 +520,7 @@ button:disabled {
 }
 
 .welcome-banner {
-    background:
-        radial-gradient(
+    background: radial-gradient(
             ellipse at right top,
             #455747,
             transparent 60%
@@ -659,7 +655,6 @@ button:disabled {
         opacity: 0;
         transform: translateY(15px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -671,7 +666,6 @@ button:disabled {
         opacity: 0;
         transform: translateX(15px);
     }
-
     to {
         opacity: 0.34;
         transform: translateX(0);
@@ -688,19 +682,15 @@ button:disabled {
     .brand-panel {
         padding: 35px;
     }
-
     .edition {
         display: none;
     }
-
     .dashboard-layout {
         grid-template-columns: 220px 1fr;
     }
-
     .dashboard-main {
         padding: 24px;
     }
-
     .overview-grid {
         grid-template-columns: 1fr;
     }
@@ -710,16 +700,13 @@ button:disabled {
     .login-layout {
         grid-template-columns: 1fr;
     }
-
     .brand-panel {
         display: none;
     }
-
     .form-panel {
         min-height: 100vh;
         padding: 60px 25px 80px;
     }
-
     .mobile-brand {
         display: block;
         font-family: Georgia, serif;
@@ -727,27 +714,21 @@ button:disabled {
         letter-spacing: 3px;
         margin-bottom: 35px;
     }
-
     .dashboard-layout {
         grid-template-columns: 1fr;
     }
-
     .sidebar {
         display: none;
     }
-
     .dashboard-main {
         padding: 18px;
     }
-
     .welcome-banner {
         padding: 24px;
     }
-
     .profile-grid {
         grid-template-columns: 1fr;
     }
-
     .header-account {
         flex-wrap: wrap;
     }

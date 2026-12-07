@@ -23,7 +23,7 @@ def classify_customer_response(
 ) -> ResponseClassification:
 
     text = normalize_message(content)
-    # Narrow, known spelling variants; preserve negation and opt-out checks.
+
     text = re.sub(r"\b(?:interseted|intrested|intersted)\b", "interested", text)
 
     opt_out_patterns = [

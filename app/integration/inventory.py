@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
-from app.customer.ai.matching_engine import normalize, normalize_city, normalize_locality
+from app.customer.ai.matching_engine import normalize, normalize_city, normalize_locality, verified_inventory_property_type
 from app.customer.inventory.provider import InventoryUnavailableError
 from app.customer.schemas.matching import InventoryItem, MatchResult, MatchingResponse
 from operations_app.core.database import SessionLocal
@@ -31,13 +31,16 @@ def to_customer_item(row):
         transaction = row.transaction_type
     else:
         transaction = "service"
+    property_type = row.property_type or "Service package"
+    if row.service == "real_estate":
+        property_type = verified_inventory_property_type(property_type, row.title)
     expected_basis = "monthly" if transaction == "rent" else "total"
     if row.price_basis != expected_basis:
         return None
     try:
         return InventoryItem(id=row.id, organization_id=row.organization_id, title=row.title,
             service_type=row.service, transaction_type=transaction,
-            property_type=row.property_type or "Service package", city=row.city, location=row.locality,
+            property_type=property_type, city=row.city, location=row.locality,
             price=row.price_inr, price_basis=expected_basis,
             area_sqft=row.area_sqft, bedrooms=row.bedrooms, is_available=True, is_verified=True,
             description=row.description or "")
@@ -88,7 +91,7 @@ def match_service_packages(enquiry_id, org, req, provider, limit):
             continue
         if req.area_sqft is not None and item.area_sqft < req.area_sqft:
             continue
-        # Package coverage, not a promised quote or final project scope.
+
         reasons = ["Matches the requested service and city", "Listed package price is within the budget"]
         considerations = ["Confirm scope, inclusions, final quote, timeline and availability with the company."]
         score = 80
