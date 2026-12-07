@@ -10,7 +10,7 @@
   "rewrites": [
     {
       "source": "/:path*",
-      "destination": "https://hollovest.onrender.com/:path*"
+      "destination": "https://hollovest-final-api.onrender.com/:path*"
     }
   ]
 }
